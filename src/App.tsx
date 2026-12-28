@@ -1,19 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import {
+  downloadBackup,
+  parseBackup,
+  type BackupData,
+  type Entry,
+  type Person,
+} from './backup'
 import './App.css'
 
-type Person = {
-  id: string
-  name: string
-}
-
-type Entry = {
-  id: string
-  fromId: string
-  toId: string
-  amount: number
-  note: string
-  createdAt: string
-}
+type ImportState =
+  | { status: 'confirm'; fileName: string; data: BackupData }
+  | { status: 'success' | 'error'; message: string }
 
 const STORAGE_PEOPLE = 'family-note:people'
 const STORAGE_ENTRIES = 'family-note:entries'
@@ -61,6 +58,8 @@ function App() {
   const [toId, setToId] = useState('')
   const [amountInput, setAmountInput] = useState('')
   const [noteInput, setNoteInput] = useState('')
+  const [importState, setImportState] = useState<ImportState | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_PEOPLE, JSON.stringify(people))
@@ -179,6 +178,36 @@ function App() {
     setEntries([])
     setFromIds([])
     setToId('')
+    setImportState(null)
+  }
+
+  const handleSelectFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target
+    const file = input.files?.[0]
+    if (!file) return
+    try {
+      const data = parseBackup(await file.text())
+      setImportState({ status: 'confirm', fileName: file.name, data })
+    } catch (error) {
+      setImportState({
+        status: 'error',
+        message: `匯入失敗：${error instanceof Error ? error.message : '無法讀取檔案。'}`,
+      })
+    } finally {
+      // 清空後才能再次選取同一個檔案
+      input.value = ''
+    }
+  }
+
+  const handleConfirmImport = (data: BackupData) => {
+    setPeople(data.people)
+    setEntries(data.entries)
+    setFromIds([])
+    setToId('')
+    setImportState({
+      status: 'success',
+      message: `已匯入 ${data.people.length} 位人員、${data.entries.length} 筆帳務。`,
+    })
   }
 
   return (
@@ -191,10 +220,72 @@ function App() {
             先新增人員，再記錄「誰要給誰多少錢」，系統會即時算出誰該付給誰。
           </p>
         </div>
-        <button className="ghost" onClick={handleReset}>
-          清除所有資料
-        </button>
+        <div className="header-actions">
+          <button
+            className="ghost"
+            onClick={() => downloadBackup({ people, entries })}
+            disabled={people.length === 0}
+          >
+            匯出
+          </button>
+          <button
+            className="ghost"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            匯入
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            aria-label="選擇備份檔"
+            hidden
+            onChange={handleSelectFile}
+          />
+          <button className="ghost" onClick={handleReset}>
+            清除所有資料
+          </button>
+        </div>
       </header>
+
+      {importState && (
+        <div
+          className={`notice ${importState.status}`}
+          role={importState.status === 'success' ? 'status' : 'alert'}
+        >
+          {importState.status === 'confirm' ? (
+            <>
+              <p>
+                「{importState.fileName}」包含 {importState.data.people.length}{' '}
+                位人員、{importState.data.entries.length}{' '}
+                筆帳務。匯入後會取代目前的 {people.length} 位人員、
+                {entries.length} 筆帳務，且無法復原。
+              </p>
+              <div className="notice-actions">
+                <button
+                  className="small"
+                  onClick={() => handleConfirmImport(importState.data)}
+                >
+                  確認匯入
+                </button>
+                <button
+                  className="ghost small"
+                  onClick={() => setImportState(null)}
+                >
+                  取消
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>{importState.message}</p>
+              <button className="text" onClick={() => setImportState(null)}>
+                關閉
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       <main className={`layout ${peopleOpen ? 'expanded' : 'compact'}`}>
         <section
