@@ -53,6 +53,10 @@ export const useTheme = () => {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    // 安裝成 App 後的標題列顏色，與 index.css 的 --page 相同
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#181818' : '#ffffff')
   }, [theme])
 
   const toggleTheme = () => {

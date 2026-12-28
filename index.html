@@ -3,14 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="SplitNote" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
       // 在畫面出現前套用外觀，避免深色模式閃白；邏輯與 src/preferences.ts 一致
       ;(() => {
         const saved = localStorage.getItem('splitnote:theme')
         const dark = matchMedia('(prefers-color-scheme: dark)').matches
-        document.documentElement.dataset.theme =
+        const theme =
           saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+        document.querySelector('meta[name="theme-color"]').content =
+          theme === 'dark' ? '#181818' : '#ffffff'
       })()
     </script>
     <title>SplitNote 分帳筆記</title>
