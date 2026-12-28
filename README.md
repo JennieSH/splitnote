@@ -1,14 +1,18 @@
 # SplitNote 分帳筆記
 
-記下誰要給誰多少錢，自動算出最後誰該付給誰。適合朋友聚餐、室友、旅伴和家人使用。
+**繁體中文** | [English](README.en.md)
 
-*A small, private bill-splitting app. Record who owes whom and get a short list of transfers to settle up. The interface is in Traditional Chinese.*
+記下誰要給誰多少錢，自動算出最後誰該付給誰。適合朋友聚餐、室友、旅伴和家人使用。
 
 ## 畫面
 
 ### 桌機
 
 ![桌機版：左側記帳表單與帳務紀錄，右側建議轉帳與個人淨額](docs/desktop.jpg)
+
+### 深色模式
+
+![深色模式的桌機畫面](docs/desktop-dark.jpg)
 
 ### 手機
 
@@ -23,6 +27,8 @@
 - **個人淨額**：每個人可收回或需支付多少，一目瞭然。
 - **匯出與匯入**：以 JSON 檔備份，或把資料搬到另一台裝置。
 - **避免誤刪**：清除資料和移除人員前會先確認，刪除單筆帳務可以復原。
+- **中英文介面**：預設依瀏覽器語言，也可以隨時切換。
+- **深色模式**：預設跟隨系統，也可以手動切換。
 - **手機與桌機**都能使用。
 
 ## 資料與隱私
@@ -55,7 +61,9 @@ npm run dev
 
 React 19、TypeScript、Vite，沒有其他執行期套件。
 
-程式裡的儲存鍵和備份代號仍是 `family-note`，這是專案的舊名稱，為了相容既有資料而保留。
+介面文字集中在 `src/i18n.ts`。
+
+程式裡的帳務儲存鍵和備份代號仍是 `family-note`，這是專案的舊名稱，為了相容既有資料而保留。
 
 ## 授權
 

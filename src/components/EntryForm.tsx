@@ -3,6 +3,7 @@ import { getAvatarColors } from '../avatarColors'
 import type { Person } from '../backup'
 import { blockImeSubmit } from '../dom'
 import { formatMoney } from '../format'
+import { useMessages, type Messages } from '../i18n'
 import { splitAmount } from '../split'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
@@ -82,13 +83,17 @@ function PersonChips({
   )
 }
 
-const describeSplit = (total: number, count: number) => {
+const describeSplit = (t: Messages, total: number, count: number) => {
   const shares = splitAmount(total, count)
   const high = shares[0]
   const low = shares[count - 1]
-  if (high === low) return `${count} 人均分，每人 ${formatMoney(high)}`
+  if (high === low) return t.splitEvenly(count, formatMoney(high))
   const highCount = shares.filter((share) => share === high).length
-  return `${count} 人分攤：${highCount} 人 ${formatMoney(high)}、${count - highCount} 人 ${formatMoney(low)}`
+  return t.splitUnevenly(
+    count,
+    { count: highCount, share: formatMoney(high) },
+    { count: count - highCount, share: formatMoney(low) }
+  )
 }
 
 export function EntryForm({
@@ -106,17 +111,18 @@ export function EntryForm({
   onNoteChange,
   onSubmit,
 }: EntryFormProps) {
+  const t = useMessages()
   const noPeople = people.length === 0
 
   const missing = [
-    payerIds.length === 0 && '選擇誰要給',
-    !payeeId && '選擇給誰',
-    !isAmountValid && (amountInput ? '將金額改為大於 0 的整數' : '輸入金額'),
-  ].filter(Boolean)
+    payerIds.length === 0 && t.missingPayers,
+    !payeeId && t.missingPayee,
+    !isAmountValid && (amountInput ? t.invalidAmount : t.missingAmount),
+  ].filter((item) => item !== false)
 
   const amountField = (
     <label className={`field ${amountFirst ? 'amount-large' : ''}`}>
-      <span className="field-label">總金額</span>
+      <span className="field-label">{t.total}</span>
       <input
         type="number"
         inputMode="numeric"
@@ -132,10 +138,10 @@ export function EntryForm({
 
   const noteField = (
     <label className="field">
-      <span className="field-label">備註（可選）</span>
+      <span className="field-label">{t.note}</span>
       <input
         type="text"
-        placeholder="例如：午餐、車資"
+        placeholder={t.notePlaceholder}
         autoComplete="off"
         value={noteInput}
         onChange={(event) => onNoteChange(event.target.value)}
@@ -155,24 +161,24 @@ export function EntryForm({
     >
       {amountFirst && amountField}
       <PersonChips
-        label="誰要給（可複選）"
+        label={t.payers}
         people={people}
         excludedIds={payeeId ? [payeeId] : []}
         selectedIds={payerIds}
-        emptyText={noPeople ? '請先新增人員。' : '請再新增一位人員。'}
+        emptyText={noPeople ? t.needPeople : t.needAnotherPerson}
         onToggle={onTogglePayer}
       />
       <PersonChips
-        label="給誰"
+        label={t.payee}
         people={people}
         excludedIds={payerIds}
         selectedIds={payeeId ? [payeeId] : []}
         emptyText={
           noPeople
-            ? '請先新增人員。'
+            ? t.needPeople
             : people.length === 1
-              ? '請再新增一位人員。'
-              : '所有人都已選為付款人，請先取消一位。'
+              ? t.needAnotherPerson
+              : t.everyonePays
         }
         onToggle={onTogglePayee}
       />
@@ -186,7 +192,7 @@ export function EntryForm({
       )}
       {payerIds.length > 1 && isAmountValid && (
         <p className="split-line">
-          {describeSplit(Number(amountInput), payerIds.length)}
+          {describeSplit(t, Number(amountInput), payerIds.length)}
         </p>
       )}
       <button
@@ -194,11 +200,9 @@ export function EntryForm({
         className="button primary block"
         disabled={!canSubmit}
       >
-        新增帳務
+        {t.addEntry}
       </button>
-      {missing.length > 0 && (
-        <p className="hint">還需要：{missing.join('、')}。</p>
-      )}
+      {missing.length > 0 && <p className="hint">{t.stillNeeded(missing)}</p>}
     </form>
   )
 }

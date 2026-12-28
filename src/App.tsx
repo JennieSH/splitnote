@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import {
+  BackupError,
   downloadBackup,
   parseBackup,
   type BackupData,
+  type BackupErrorCode,
   type Entry,
   type Person,
 } from './backup'
@@ -14,13 +16,16 @@ import { Ledger } from './components/Ledger'
 import { PeopleDialog, PeopleStrip, PeopleSummary } from './components/People'
 import { BalanceList, Settlements } from './components/Summary'
 import { focusAfterUpdate, PEOPLE_HEADING_ID } from './dom'
+import { MESSAGES, MessagesContext } from './i18n'
+import { useLanguage, useTheme } from './preferences'
 import { splitAmount } from './split'
 import { useIsMobile } from './useIsMobile'
 import './App.css'
 
 type ImportState =
   | { status: 'confirm'; fileName: string; data: BackupData }
-  | { status: 'success' | 'error'; message: string }
+  | { status: 'success'; people: number; entries: number }
+  | { status: 'error'; code: BackupErrorCode | 'unreadable' }
 
 /** nextId：刪除時排在後面的那筆，復原時插回它前面；null 代表原本是最後一筆 */
 type RemovedEntry = { entry: Entry; nextId: string | null }
@@ -74,6 +79,9 @@ function App() {
   // 僅手機版使用的全螢幕視窗
   const [mobileView, setMobileView] = useState<'form' | 'people' | null>(null)
   const isMobile = useIsMobile()
+  const { language, toggleLanguage } = useLanguage()
+  const { theme, toggleTheme } = useTheme()
+  const t = MESSAGES[language]
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -238,7 +246,7 @@ function App() {
     } catch (error) {
       setImportState({
         status: 'error',
-        message: `匯入失敗：${error instanceof Error ? error.message : '無法讀取檔案。'}`,
+        code: error instanceof BackupError ? error.code : 'unreadable',
       })
     } finally {
       // 清空後才能再次選取同一個檔案
@@ -254,7 +262,8 @@ function App() {
     setRemoved(null)
     setImportState({
       status: 'success',
-      message: `已匯入 ${data.people.length} 位人員、${data.entries.length} 筆帳務。`,
+      people: data.people.length,
+      entries: data.entries.length,
     })
   }
 
@@ -328,211 +337,234 @@ function App() {
     : 0
 
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>分帳筆記</h1>
-        <DataMenu
-          compact={isMobile}
-          canExport={people.length > 0}
-          onExport={handleExport}
-          onImport={() => fileInputRef.current?.click()}
-          onReset={() => setResetOpen(true)}
-        />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".json,application/json"
-          aria-label="選擇備份檔"
-          hidden
-          onChange={handleSelectFile}
-        />
-      </header>
-
-      <div className="notice-region" role="status">
-        {importState && importState.status !== 'confirm' && (
-          <div className={`notice ${importState.status}`}>
-            <p>{importState.message}</p>
+    <MessagesContext value={t}>
+      <div className="app">
+        <header className="app-header">
+          <h1>{t.appName}</h1>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={theme === 'dark' ? t.switchToLight : t.switchToDark}
+              title={theme === 'dark' ? t.switchToLight : t.switchToDark}
+              onClick={toggleTheme}
+            >
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+            </button>
             <button
               type="button"
               className="button quiet"
-              onClick={() => setImportState(null)}
+              lang={language === 'zh' ? 'en' : 'zh-Hant'}
+              onClick={toggleLanguage}
             >
-              關閉
+              {language === 'zh' ? 'English' : '中文'}
             </button>
+            <DataMenu
+              compact={isMobile}
+              canExport={people.length > 0}
+              onExport={handleExport}
+              onImport={() => fileInputRef.current?.click()}
+              onReset={() => setResetOpen(true)}
+            />
           </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            aria-label={t.chooseFile}
+            hidden
+            onChange={handleSelectFile}
+          />
+        </header>
+
+        <div className="notice-region" role="status">
+          {importState && importState.status !== 'confirm' && (
+            <div className={`notice ${importState.status}`}>
+              <p>
+                {importState.status === 'success'
+                  ? t.imported(importState.people, importState.entries)
+                  : t.importFailed(t.importErrors[importState.code])}
+              </p>
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() => setImportState(null)}
+              >
+                {t.close}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {isMobile ? (
+          <main className="stack">
+            <PeopleSummary
+              people={people}
+              onManage={() => setMobileView('people')}
+            />
+            {(people.length > 0 || entries.length > 0) && (
+              <>
+                <Settlements {...settlementProps}>
+                  <details className="balance-details">
+                    <summary>
+                      {t.showBalances}
+                      <Icon name="chevron" />
+                    </summary>
+                    {balanceList}
+                  </details>
+                </Settlements>
+                {ledger}
+                <div className="bottom-bar">
+                  <button
+                    type="button"
+                    className="button primary block"
+                    onClick={() => setMobileView('form')}
+                  >
+                    <Icon name="plus" />
+                    {t.newEntry}
+                  </button>
+                </div>
+              </>
+            )}
+          </main>
+        ) : (
+          <main className="stack">
+            <PeopleStrip {...peopleProps} />
+            <div className="columns">
+              <div className="stack">
+                <section className="card">
+                  <div className="card-title">
+                    <h2>{t.newEntry}</h2>
+                  </div>
+                  {entryForm}
+                </section>
+                {ledger}
+              </div>
+              <div className="stack">
+                <Settlements {...settlementProps} />
+                <section className="card">
+                  <div className="card-title">
+                    <h2>{t.balances}</h2>
+                  </div>
+                  {balanceList}
+                </section>
+              </div>
+            </div>
+          </main>
+        )}
+
+        {isMobile && mobileView === 'form' && (
+          <Dialog
+            variant="full"
+            title={t.newEntry}
+            onClose={() => setMobileView(null)}
+          >
+            {entryForm}
+          </Dialog>
+        )}
+
+        {isMobile && mobileView === 'people' && (
+          <PeopleDialog {...peopleProps} onClose={() => setMobileView(null)} />
+        )}
+
+        {importState?.status === 'confirm' && (
+          <Dialog title={t.importTitle} onClose={() => setImportState(null)}>
+            <p>
+              {t.importBody(
+                importState.fileName,
+                {
+                  people: importState.data.people.length,
+                  entries: importState.data.entries.length,
+                },
+                { people: people.length, entries: entries.length }
+              )}
+            </p>
+            <div className="dialog-actions">
+              <button
+                type="button"
+                className="button ghost"
+                data-autofocus
+                onClick={() => setImportState(null)}
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => handleConfirmImport(importState.data)}
+              >
+                {t.confirmImport}
+              </button>
+            </div>
+          </Dialog>
+        )}
+
+        {resetOpen && (
+          <Dialog title={t.clearTitle} onClose={() => setResetOpen(false)}>
+            <p>{t.clearBody(people.length, entries.length)}</p>
+            <div className="dialog-actions">
+              <button
+                type="button"
+                className="button quiet push"
+                disabled={people.length === 0}
+                onClick={handleExport}
+              >
+                {t.exportFirst}
+              </button>
+              <button
+                type="button"
+                className="button ghost"
+                data-autofocus
+                onClick={() => setResetOpen(false)}
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                className="button danger"
+                onClick={() => {
+                  setResetOpen(false)
+                  handleReset()
+                }}
+              >
+                {t.clear}
+              </button>
+            </div>
+          </Dialog>
+        )}
+
+        {personToRemove && (
+          <Dialog
+            title={t.removeTitle(personToRemove.name)}
+            onClose={() => setPersonToRemove(null)}
+          >
+            <p>{t.removeBody(personToRemove.name, removeCount)}</p>
+            <div className="dialog-actions">
+              <button
+                type="button"
+                className="button ghost"
+                data-autofocus
+                onClick={() => setPersonToRemove(null)}
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                className="button danger"
+                onClick={() => {
+                  setPersonToRemove(null)
+                  handleRemovePerson(personToRemove.id)
+                  // 原本的移除按鈕已不存在
+                  focusAfterUpdate(PEOPLE_HEADING_ID)
+                }}
+              >
+                {t.remove}
+              </button>
+            </div>
+          </Dialog>
         )}
       </div>
-
-      {isMobile ? (
-        <main className="stack">
-          <PeopleSummary
-            people={people}
-            onManage={() => setMobileView('people')}
-          />
-          {(people.length > 0 || entries.length > 0) && (
-            <>
-              <Settlements {...settlementProps}>
-                <details className="balance-details">
-                  <summary>
-                    查看個人淨額
-                    <Icon name="chevron" />
-                  </summary>
-                  {balanceList}
-                </details>
-              </Settlements>
-              {ledger}
-              <div className="bottom-bar">
-                <button
-                  type="button"
-                  className="button primary block"
-                  onClick={() => setMobileView('form')}
-                >
-                  <Icon name="plus" />
-                  記一筆
-                </button>
-              </div>
-            </>
-          )}
-        </main>
-      ) : (
-        <main className="stack">
-          <PeopleStrip {...peopleProps} />
-          <div className="columns">
-            <div className="stack">
-              <section className="card">
-                <div className="card-title">
-                  <h2>記一筆</h2>
-                </div>
-                {entryForm}
-              </section>
-              {ledger}
-            </div>
-            <div className="stack">
-              <Settlements {...settlementProps} />
-              <section className="card">
-                <div className="card-title">
-                  <h2>個人淨額</h2>
-                </div>
-                {balanceList}
-              </section>
-            </div>
-          </div>
-        </main>
-      )}
-
-      {isMobile && mobileView === 'form' && (
-        <Dialog
-          variant="full"
-          title="記一筆"
-          onClose={() => setMobileView(null)}
-        >
-          {entryForm}
-        </Dialog>
-      )}
-
-      {isMobile && mobileView === 'people' && (
-        <PeopleDialog {...peopleProps} onClose={() => setMobileView(null)} />
-      )}
-
-      {importState?.status === 'confirm' && (
-        <Dialog title="匯入備份？" onClose={() => setImportState(null)}>
-          <p>
-            「{importState.fileName}」包含 {importState.data.people.length}{' '}
-            位人員、{importState.data.entries.length}{' '}
-            筆帳務。匯入後會取代目前的 {people.length} 位人員、
-            {entries.length} 筆帳務，且無法復原。
-          </p>
-          <div className="dialog-actions">
-            <button
-              type="button"
-              className="button ghost"
-              data-autofocus
-              onClick={() => setImportState(null)}
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              className="button primary"
-              onClick={() => handleConfirmImport(importState.data)}
-            >
-              確認匯入
-            </button>
-          </div>
-        </Dialog>
-      )}
-
-      {resetOpen && (
-        <Dialog title="清除所有資料？" onClose={() => setResetOpen(false)}>
-          <p>
-            會刪除 {people.length} 位人員、{entries.length} 筆帳務，且無法復原。
-          </p>
-          <div className="dialog-actions">
-            <button
-              type="button"
-              className="button quiet push"
-              disabled={people.length === 0}
-              onClick={handleExport}
-            >
-              先匯出備份
-            </button>
-            <button
-              type="button"
-              className="button ghost"
-              data-autofocus
-              onClick={() => setResetOpen(false)}
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              className="button danger"
-              onClick={() => {
-                setResetOpen(false)
-                handleReset()
-              }}
-            >
-              清除
-            </button>
-          </div>
-        </Dialog>
-      )}
-
-      {personToRemove && (
-        <Dialog
-          title={`移除「${personToRemove.name}」？`}
-          onClose={() => setPersonToRemove(null)}
-        >
-          <p>
-            {removeCount > 0
-              ? `會一併刪除與「${personToRemove.name}」有關的 ${removeCount} 筆帳務，且無法復原。`
-              : `「${personToRemove.name}」沒有相關帳務，不會影響其他紀錄。`}
-          </p>
-          <div className="dialog-actions">
-            <button
-              type="button"
-              className="button ghost"
-              data-autofocus
-              onClick={() => setPersonToRemove(null)}
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              className="button danger"
-              onClick={() => {
-                setPersonToRemove(null)
-                handleRemovePerson(personToRemove.id)
-                // 原本的移除按鈕已不存在
-                focusAfterUpdate(PEOPLE_HEADING_ID)
-              }}
-            >
-              移除
-            </button>
-          </div>
-        </Dialog>
-      )}
-    </div>
+    </MessagesContext>
   )
 }
 

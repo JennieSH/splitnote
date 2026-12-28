@@ -5,6 +5,7 @@ import {
   useRef,
   type ReactNode,
 } from 'react'
+import { useMessages } from '../i18n'
 import { Icon } from './Icon'
 
 type DialogProps = {
@@ -24,6 +25,7 @@ export function Dialog({
   onClose,
   children,
 }: DialogProps) {
+  const t = useMessages()
   const ref = useRef<HTMLDialogElement>(null)
   const generatedId = useId()
   const headingId = titleId ?? generatedId
@@ -59,7 +61,7 @@ export function Dialog({
           <button
             type="button"
             className="icon-button"
-            aria-label="關閉"
+            aria-label={t.close}
             onClick={onClose}
           >
             <Icon name="close" />

@@ -4,6 +4,14 @@ type AvatarProps = {
   color?: string
 }
 
+/** 中文取最後一字（通常是名字），拉丁字母取字首。 */
+const getInitial = (name: string) => {
+  const chars = Array.from(name.trim())
+  return /\p{Script=Latin}/u.test(chars[0] ?? '')
+    ? chars[0].toUpperCase()
+    : chars.at(-1)
+}
+
 export function Avatar({ name, color }: AvatarProps) {
   return (
     <span
@@ -11,7 +19,7 @@ export function Avatar({ name, color }: AvatarProps) {
       style={{ backgroundColor: color }}
       aria-hidden="true"
     >
-      {Array.from(name.trim()).at(-1)}
+      {getInitial(name)}
     </span>
   )
 }

@@ -21,6 +21,22 @@ export type BackupData = {
 const APP_ID = 'family-note'
 const VERSION = 1
 
+export type BackupErrorCode =
+  | 'invalidJson'
+  | 'notBackup'
+  | 'unsupportedVersion'
+  | 'corrupted'
+  | 'orphanedEntry'
+
+export class BackupError extends Error {
+  readonly code: BackupErrorCode
+
+  constructor(code: BackupErrorCode) {
+    super(code)
+    this.code = code
+  }
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -60,20 +76,20 @@ export const serializeBackup = ({ people, entries }: BackupData) =>
     2
   )
 
-/** 解析備份檔；內容不合法時丟出可直接顯示給使用者的錯誤訊息。 */
+/** 解析備份檔；內容不合法時丟出 BackupError，由畫面依語言顯示訊息。 */
 export const parseBackup = (raw: string): BackupData => {
   let data: unknown
   try {
     data = JSON.parse(raw)
   } catch {
-    throw new Error('檔案不是有效的 JSON 格式。')
+    throw new BackupError('invalidJson')
   }
 
   if (!isRecord(data) || data.app !== APP_ID) {
-    throw new Error('這不是 SplitNote 的備份檔。')
+    throw new BackupError('notBackup')
   }
   if (data.version !== VERSION) {
-    throw new Error('不支援此備份檔的版本。')
+    throw new BackupError('unsupportedVersion')
   }
 
   const { people, entries } = data
@@ -85,7 +101,7 @@ export const parseBackup = (raw: string): BackupData => {
     !hasUniqueIds(people) ||
     !hasUniqueIds(entries)
   ) {
-    throw new Error('備份檔內容不完整或已損毀。')
+    throw new BackupError('corrupted')
   }
 
   const personIds = new Set(people.map((person) => person.id))
@@ -94,7 +110,7 @@ export const parseBackup = (raw: string): BackupData => {
       (entry) => personIds.has(entry.fromId) && personIds.has(entry.toId)
     )
   ) {
-    throw new Error('備份檔中有帳務對應不到人員。')
+    throw new BackupError('orphanedEntry')
   }
 
   return { people, entries }

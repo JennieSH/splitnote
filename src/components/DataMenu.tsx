@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { useMessages } from '../i18n'
 import { Icon } from './Icon'
 
 type DataMenuProps = {
@@ -16,6 +17,7 @@ export function DataMenu({
   onImport,
   onReset,
 }: DataMenuProps) {
+  const t = useMessages()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -59,7 +61,7 @@ export function DataMenu({
         type="button"
         ref={triggerRef}
         className={compact ? 'icon-button' : 'button ghost'}
-        aria-label={compact ? '資料管理' : undefined}
+        aria-label={compact ? t.data : undefined}
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         onClick={() => setOpen((prev) => !prev)}
@@ -68,7 +70,7 @@ export function DataMenu({
           <Icon name="menu" />
         ) : (
           <>
-            資料管理
+            {t.data}
             <Icon name="chevron" />
           </>
         )}
@@ -81,12 +83,12 @@ export function DataMenu({
               disabled={!canExport}
               onClick={() => select(onExport)}
             >
-              匯出
+              {t.exportData}
             </button>
           </li>
           <li>
             <button type="button" onClick={() => select(onImport)}>
-              匯入
+              {t.importData}
             </button>
           </li>
           <li className="separated">
@@ -95,7 +97,7 @@ export function DataMenu({
               className="danger-text"
               onClick={() => select(onReset)}
             >
-              清除所有資料
+              {t.clearData}
             </button>
           </li>
         </ul>

@@ -7,6 +7,7 @@ import {
   isImeKey,
   PEOPLE_HEADING_ID,
 } from '../dom'
+import { useMessages } from '../i18n'
 import { Avatar } from './Avatar'
 import { Dialog } from './Dialog'
 import { Icon } from './Icon'
@@ -31,6 +32,7 @@ function AddPersonForm({
   onAdd,
   focusOn,
 }: AddPersonProps & { focusOn?: 'mount' | 'dialog' }) {
+  const t = useMessages()
   return (
     <form
       className="add-person"
@@ -42,8 +44,8 @@ function AddPersonForm({
     >
       <input
         type="text"
-        placeholder="新增人員姓名"
-        aria-label="新增人員姓名"
+        placeholder={t.personName}
+        aria-label={t.personName}
         autoComplete="off"
         autoFocus={focusOn === 'mount'}
         data-autofocus={focusOn === 'dialog' || undefined}
@@ -51,7 +53,7 @@ function AddPersonForm({
         onChange={(event) => onNameChange(event.target.value)}
       />
       <button type="submit" className="button primary">
-        新增
+        {t.add}
       </button>
     </form>
   )
@@ -59,6 +61,7 @@ function AddPersonForm({
 
 /** 桌面版：橫向人員列 */
 export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
+  const t = useMessages()
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
   const isEmpty = people.length === 0
@@ -75,7 +78,7 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
   return (
     <section className="people-strip" aria-labelledby={PEOPLE_HEADING_ID}>
       <h2 id={PEOPLE_HEADING_ID} className="visually-hidden" tabIndex={-1}>
-        人員
+        {t.people}
       </h2>
       {!isEmpty && (
         <ul className="people-chips">
@@ -89,7 +92,7 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label={`移除${person.name}`}
+                  aria-label={t.removePerson(person.name)}
                   onClick={() => onRemove(person)}
                 >
                   <Icon name="close" />
@@ -118,8 +121,12 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
             }}
           />
           {!isEmpty && (
-            <button type="button" className="button ghost" onClick={closeAdding}>
-              完成
+            <button
+              type="button"
+              className="button ghost"
+              onClick={closeAdding}
+            >
+              {t.done}
             </button>
           )}
         </div>
@@ -131,7 +138,7 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
           onClick={() => setAdding(true)}
         >
           <Icon name="plus" />
-          新增人員
+          {t.addPerson}
         </button>
       )}
       {!isEmpty && (
@@ -141,14 +148,10 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
           aria-pressed={editing}
           onClick={() => setEditing((prev) => !prev)}
         >
-          編輯人員
+          {t.editPeople}
         </button>
       )}
-      {isEmpty && (
-        <p className="hint">
-          先新增人員，再記錄「誰要給誰多少錢」，系統會即時算出誰該付給誰。
-        </p>
-      )}
+      {isEmpty && <p className="hint">{t.intro}</p>}
     </section>
   )
 }
@@ -161,16 +164,15 @@ export function PeopleSummary({
   people: Person[]
   onManage: () => void
 }) {
+  const t = useMessages()
   if (people.length === 0) {
     return (
       <section className="card welcome">
-        <h2>先新增成員</h2>
-        <p className="hint">
-          加入人員後，就能記錄「誰要給誰多少錢」，並即時算出誰該付給誰。
-        </p>
+        <h2>{t.welcomeTitle}</h2>
+        <p className="hint">{t.welcomeBody}</p>
         <button type="button" className="button primary" onClick={onManage}>
           <Icon name="plus" />
-          新增人員
+          {t.addPerson}
         </button>
       </section>
     )
@@ -194,7 +196,7 @@ export function PeopleSummary({
           </span>
         )}
       </span>
-      <span>{people.length} 人 · 管理</span>
+      <span>{t.peopleSummary(people.length)}</span>
     </button>
   )
 }
@@ -206,11 +208,12 @@ export function PeopleDialog({
   onClose,
   ...addProps
 }: PeopleProps & { onClose: () => void }) {
+  const t = useMessages()
   const colors = getAvatarColors(people)
   return (
     <Dialog
       variant="full"
-      title="管理人員"
+      title={t.managePeople}
       titleId={PEOPLE_HEADING_ID}
       onClose={onClose}
     >
@@ -219,7 +222,7 @@ export function PeopleDialog({
         focusOn={people.length === 0 ? 'dialog' : undefined}
       />
       {people.length === 0 ? (
-        <p className="empty">還沒有成員，先新增第一位吧。</p>
+        <p className="empty">{t.noPeople}</p>
       ) : (
         <ul className="rows">
           {people.map((person) => (
@@ -229,7 +232,7 @@ export function PeopleDialog({
               <button
                 type="button"
                 className="icon-button"
-                aria-label={`移除${person.name}`}
+                aria-label={t.removePerson(person.name)}
                 onClick={() => onRemove(person)}
               >
                 <Icon name="trash" />

@@ -1,6 +1,7 @@
 import type { Entry } from '../backup'
 import { focusAfterUpdate } from '../dom'
 import { formatDate, formatMoney } from '../format'
+import { useMessages } from '../i18n'
 import { Icon } from './Icon'
 
 const LEDGER_HEADING_ID = 'ledger-heading'
@@ -21,8 +22,9 @@ export function Ledger({
   onRemove,
   onUndo,
 }: LedgerProps) {
+  const t = useMessages()
   const describe = (entry: Entry) =>
-    `${peopleById.get(entry.fromId) ?? '未知'} → ${peopleById.get(entry.toId) ?? '未知'}`
+    `${peopleById.get(entry.fromId) ?? t.unknown} → ${peopleById.get(entry.toId) ?? t.unknown}`
   const summarize = (entry: Entry) =>
     `${entry.note || describe(entry)} ${formatMoney(entry.amount)}`
 
@@ -30,15 +32,15 @@ export function Ledger({
     <section className="card" aria-labelledby={LEDGER_HEADING_ID}>
       <div className="card-title">
         <h2 id={LEDGER_HEADING_ID} tabIndex={-1}>
-          帳務紀錄
+          {t.ledger}
         </h2>
-        <span>{entries.length} 筆</span>
+        <span>{t.entryCount(entries.length)}</span>
       </div>
       {/* 緊接標題，刪除後按一次 Tab 就能復原 */}
       <div className="toast-region" role="status">
         {removedEntry && (
           <div className="toast" key={removedEntry.id}>
-            <p>已刪除「{summarize(removedEntry)}」</p>
+            <p>{t.deleted(summarize(removedEntry))}</p>
             <button
               type="button"
               onClick={() => {
@@ -46,13 +48,13 @@ export function Ledger({
                 focusAfterUpdate(LEDGER_HEADING_ID)
               }}
             >
-              復原
+              {t.undo}
             </button>
           </div>
         )}
       </div>
       {entries.length === 0 ? (
-        <p className="empty">還沒有帳務紀錄，記下第一筆後會顯示在這裡。</p>
+        <p className="empty">{t.noEntries}</p>
       ) : (
         <ul className="rows">
           {entries.map((entry) => (
@@ -60,7 +62,7 @@ export function Ledger({
               <div className="row-main">
                 <p className="entry-main">{describe(entry)}</p>
                 <p className="entry-sub">
-                  {[formatDate(entry.createdAt), entry.note || '無備註']
+                  {[formatDate(entry.createdAt), entry.note || t.noNote]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
@@ -69,7 +71,7 @@ export function Ledger({
               <button
                 type="button"
                 className="icon-button"
-                aria-label={`刪除「${summarize(entry)}」`}
+                aria-label={t.deleteEntry(summarize(entry))}
                 onClick={() => {
                   onRemove(entry.id)
                   focusAfterUpdate(LEDGER_HEADING_ID)

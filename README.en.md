@@ -1,0 +1,70 @@
+# SplitNote
+
+[繁體中文](README.md) | **English**
+
+Record who owes whom, and SplitNote works out who should pay whom. Made for group dinners, roommates, trips and families.
+
+## Screenshots
+
+### Desktop
+
+![Desktop view with the entry form and entries on the left, suggested transfers and balances on the right](docs/desktop-en.jpg)
+
+### Dark mode
+
+![Desktop view in dark mode, shown in Chinese](docs/desktop-dark.jpg)
+
+### Mobile
+
+| Home: who should pay whom | New entry: tap names to split |
+| :---: | :---: |
+| <img src="docs/mobile-home.jpg" width="280" alt="Mobile home screen with suggested transfers above the entries, shown in Chinese"> | <img src="docs/mobile-form.jpg" width="280" alt="Mobile entry form splitting 1,000 between three people, shown in Chinese"> |
+
+## Features
+
+- **Split between several people**: pick everyone who owes and the total is divided for you. Leftover cents are distributed so the shares always add up.
+- **Suggested transfers**: entries cancel each other out, leaving a few transfers to settle up.
+- **Balances**: see what each person gets back or owes.
+- **Export and import**: back up to a JSON file, or move your data to another device.
+- **Safe deletion**: clearing data and removing people ask first, and deleting an entry can be undone.
+- **English and Traditional Chinese**: follows your browser language, and you can switch at any time.
+- **Dark mode**: follows your system, and you can switch it yourself.
+- Works on **mobile and desktop**.
+
+## Data and privacy
+
+There is no sign-up and no server. Everything stays in your browser (localStorage) and is never uploaded.
+
+This also means that data doesn't sync between devices, and clearing your browser data deletes it. Export a backup of anything you want to keep. Importing a backup **replaces** your current data rather than merging with it.
+
+Amounts are shown with a plain `$` sign and entered as whole numbers. There is no currency conversion.
+
+## Getting started
+
+Node.js 26 is recommended (it's set in `.nvmrc`, so `nvm use` picks it up). The minimum is 20.19 or later in the 20.x line, or 22.12 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address shown in the terminal, http://localhost:5173 by default.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Preview the build |
+| `npm run lint` | Run ESLint |
+
+The build is fully static, so any static host will do. It expects to be served from the domain root; to host it under a subpath (such as a GitHub Pages project site), set Vite's [`base`](https://vite.dev/config/shared-options.html#base) first.
+
+## Tech
+
+React 19, TypeScript and Vite, with no other runtime dependencies. Interface text lives in `src/i18n.ts`.
+
+The storage keys for entries and the backup identifier still use `family-note`, the project's former name, so that existing data keeps working.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,219 @@
+import { createContext, useContext } from 'react'
+import type { BackupErrorCode } from './backup'
+
+export type Language = 'zh' | 'en'
+
+const zh = {
+  htmlLang: 'zh-Hant',
+  appName: '分帳筆記',
+  documentTitle: 'SplitNote 分帳筆記',
+  switchToDark: '切換為深色模式',
+  switchToLight: '切換為淺色模式',
+  unknown: '未知',
+  close: '關閉',
+  cancel: '取消',
+
+  data: '資料管理',
+  exportData: '匯出',
+  importData: '匯入',
+  clearData: '清除所有資料',
+  chooseFile: '選擇備份檔',
+  importTitle: '匯入備份？',
+  importBody: (
+    file: string,
+    next: { people: number; entries: number },
+    current: { people: number; entries: number }
+  ) =>
+    `「${file}」包含 ${next.people} 位人員、${next.entries} 筆帳務。匯入後會取代目前的 ${current.people} 位人員、${current.entries} 筆帳務，且無法復原。`,
+  confirmImport: '確認匯入',
+  imported: (people: number, entries: number) =>
+    `已匯入 ${people} 位人員、${entries} 筆帳務。`,
+  importFailed: (reason: string) => `匯入失敗：${reason}`,
+  importErrors: {
+    unreadable: '無法讀取檔案。',
+    invalidJson: '檔案不是有效的 JSON 格式。',
+    notBackup: '這不是 SplitNote 的備份檔。',
+    unsupportedVersion: '不支援此備份檔的版本。',
+    corrupted: '備份檔內容不完整或已損毀。',
+    orphanedEntry: '備份檔中有帳務對應不到人員。',
+  } as Record<BackupErrorCode | 'unreadable', string>,
+  clearTitle: '清除所有資料？',
+  clearBody: (people: number, entries: number) =>
+    `會刪除 ${people} 位人員、${entries} 筆帳務，且無法復原。`,
+  exportFirst: '先匯出備份',
+  clear: '清除',
+
+  people: '人員',
+  personName: '新增人員姓名',
+  add: '新增',
+  addPerson: '新增人員',
+  editPeople: '編輯人員',
+  managePeople: '管理人員',
+  peopleSummary: (count: number) => `${count} 人 · 管理`,
+  done: '完成',
+  remove: '移除',
+  removePerson: (name: string) => `移除${name}`,
+  removeTitle: (name: string) => `移除「${name}」？`,
+  removeBody: (name: string, entries: number) =>
+    entries > 0
+      ? `會一併刪除與「${name}」有關的 ${entries} 筆帳務，且無法復原。`
+      : `「${name}」沒有相關帳務，不會影響其他紀錄。`,
+  intro: '先新增人員，再記錄「誰要給誰多少錢」，系統會即時算出誰該付給誰。',
+  welcomeTitle: '先新增成員',
+  welcomeBody: '加入人員後，就能記錄「誰要給誰多少錢」，並即時算出誰該付給誰。',
+  noPeople: '還沒有成員，先新增第一位吧。',
+
+  newEntry: '記一筆',
+  payers: '誰要給（可複選）',
+  payee: '給誰',
+  total: '總金額',
+  note: '備註（可選）',
+  notePlaceholder: '例如：午餐、車資',
+  addEntry: '新增帳務',
+  needPeople: '請先新增人員。',
+  needAnotherPerson: '請再新增一位人員。',
+  everyonePays: '所有人都已選為付款人，請先取消一位。',
+  missingPayers: '選擇誰要給',
+  missingPayee: '選擇給誰',
+  missingAmount: '輸入金額',
+  invalidAmount: '將金額改為大於 0 的整數',
+  stillNeeded: (items: string[]) => `還需要：${items.join('、')}。`,
+  splitEvenly: (count: number, share: string) =>
+    `${count} 人均分，每人 ${share}`,
+  splitUnevenly: (
+    count: number,
+    high: { count: number; share: string },
+    low: { count: number; share: string }
+  ) =>
+    `${count} 人分攤：${high.count} 人 ${high.share}、${low.count} 人 ${low.share}`,
+
+  ledger: '帳務紀錄',
+  entryCount: (count: number) => `${count} 筆`,
+  noEntries: '還沒有帳務紀錄，記下第一筆後會顯示在這裡。',
+  noNote: '無備註',
+  deleteEntry: (entry: string) => `刪除「${entry}」`,
+  deleted: (entry: string) => `已刪除「${entry}」`,
+  undo: '復原',
+
+  transfers: '建議轉帳',
+  transferCount: (count: number) => `${count} 筆轉帳即可結清`,
+  allSettled: '所有人已結清。',
+  transfersEmpty: '記下帳務後，這裡會算出誰該付給誰。',
+  balances: '個人淨額',
+  showBalances: '查看個人淨額',
+  balancesEmpty: '新增人員後即可看到淨額。',
+  settled: '結清',
+  getsBack: (amount: string) => `可收回 ${amount}`,
+  owes: (amount: string) => `需支付 ${amount}`,
+}
+
+export type Messages = typeof zh
+
+const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`
+const countPeople = (count: number) => plural(count, 'person', 'people')
+const countEntries = (count: number) => plural(count, 'entry', 'entries')
+
+const en: Messages = {
+  htmlLang: 'en',
+  appName: 'SplitNote',
+  documentTitle: 'SplitNote',
+  switchToDark: 'Switch to dark mode',
+  switchToLight: 'Switch to light mode',
+  unknown: 'Unknown',
+  close: 'Close',
+  cancel: 'Cancel',
+
+  data: 'Data',
+  exportData: 'Export',
+  importData: 'Import',
+  clearData: 'Clear all data',
+  chooseFile: 'Choose a backup file',
+  importTitle: 'Import this backup?',
+  importBody: (file, next, current) =>
+    `“${file}” contains ${countPeople(next.people)} and ${countEntries(next.entries)}. Importing replaces your current ${countPeople(current.people)} and ${countEntries(current.entries)}, and can’t be undone.`,
+  confirmImport: 'Import',
+  imported: (people, entries) =>
+    `Imported ${countPeople(people)} and ${countEntries(entries)}.`,
+  importFailed: (reason) => `Import failed: ${reason}`,
+  importErrors: {
+    unreadable: 'the file can’t be read.',
+    invalidJson: 'the file isn’t valid JSON.',
+    notBackup: 'this isn’t a SplitNote backup.',
+    unsupportedVersion: 'this backup version isn’t supported.',
+    corrupted: 'the backup is incomplete or damaged.',
+    orphanedEntry: 'the backup has entries for people it doesn’t include.',
+  },
+  clearTitle: 'Clear all data?',
+  clearBody: (people, entries) =>
+    `This deletes ${countPeople(people)} and ${countEntries(entries)}, and can’t be undone.`,
+  exportFirst: 'Export first',
+  clear: 'Clear',
+
+  people: 'People',
+  personName: 'Name',
+  add: 'Add',
+  addPerson: 'Add person',
+  editPeople: 'Edit people',
+  managePeople: 'Manage people',
+  peopleSummary: (count) => `${countPeople(count)} · Manage`,
+  done: 'Done',
+  remove: 'Remove',
+  removePerson: (name) => `Remove ${name}`,
+  removeTitle: (name) => `Remove ${name}?`,
+  removeBody: (name, entries) =>
+    entries > 0
+      ? `This also deletes ${countEntries(entries)} involving ${name}, and can’t be undone.`
+      : `${name} has no entries, so nothing else changes.`,
+  intro:
+    'Add people, then record who owes whom. SplitNote works out who should pay whom.',
+  welcomeTitle: 'Add people first',
+  welcomeBody:
+    'Then record who owes whom, and SplitNote works out who should pay whom.',
+  noPeople: 'No one here yet. Add the first person.',
+
+  newEntry: 'New entry',
+  payers: 'Who owes (pick one or more)',
+  payee: 'Owed to',
+  total: 'Total',
+  note: 'Note (optional)',
+  notePlaceholder: 'e.g. lunch, taxi',
+  addEntry: 'Add entry',
+  needPeople: 'Add people first.',
+  needAnotherPerson: 'Add one more person.',
+  everyonePays: 'Everyone is marked as owing. Deselect someone first.',
+  missingPayers: 'who owes',
+  missingPayee: 'who it’s owed to',
+  missingAmount: 'an amount',
+  invalidAmount: 'a whole amount above 0',
+  stillNeeded: (items) => `Still needed: ${items.join(', ')}.`,
+  splitEvenly: (count, share) => `Split ${count} ways, ${share} each`,
+  splitUnevenly: (count, high, low) =>
+    `Split ${count} ways: ${high.count} × ${high.share}, ${low.count} × ${low.share}`,
+
+  ledger: 'Entries',
+  entryCount: countEntries,
+  noEntries: 'No entries yet. Your first one will show up here.',
+  noNote: 'No note',
+  deleteEntry: (entry) => `Delete “${entry}”`,
+  deleted: (entry) => `Deleted “${entry}”`,
+  undo: 'Undo',
+
+  transfers: 'Suggested transfers',
+  transferCount: (count) =>
+    `${plural(count, 'transfer', 'transfers')} to settle up`,
+  allSettled: 'Everyone is settled up.',
+  transfersEmpty: 'Add entries to see who should pay whom.',
+  balances: 'Balances',
+  showBalances: 'Show balances',
+  balancesEmpty: 'Add people to see their balances.',
+  settled: 'Settled',
+  getsBack: (amount) => `Gets back ${amount}`,
+  owes: (amount) => `Owes ${amount}`,
+}
+
+export const MESSAGES: Record<Language, Messages> = { zh, en }
+
+export const MessagesContext = createContext<Messages>(zh)
+
+export const useMessages = () => useContext(MessagesContext)
