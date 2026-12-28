@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { getAvatarColors } from '../avatarColors'
 import type { Person } from '../backup'
 import { formatMoney } from '../format'
 import { Avatar } from './Avatar'
@@ -56,13 +57,14 @@ export function BalanceList({ balances }: BalanceListProps) {
   if (balances.length === 0) {
     return <p className="empty">新增人員後即可看到淨額。</p>
   }
+  const colors = getAvatarColors(balances.map(({ person }) => person))
   return (
     <ul className="rows">
-      {balances.map(({ person, amount }, index) => {
+      {balances.map(({ person, amount }) => {
         const positive = amount > 0
         return (
           <li key={person.id} className="row">
-            <Avatar name={person.name} index={index} />
+            <Avatar name={person.name} color={colors.get(person.id)} />
             <span className="row-main">{person.name}</span>
             <span className={`amount ${positive ? 'pos' : ''}`}>
               {amount === 0

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { getAvatarColors } from '../avatarColors'
 import type { Person } from '../backup'
 import { blockImeSubmit } from '../dom'
 import { formatMoney } from '../format'
@@ -41,10 +42,8 @@ function PersonChips({
   onToggle,
 }: PersonChipsProps) {
   const labelId = useId()
-  // 先記下原始位置，頭像顏色才會與人員列一致
-  const options = people
-    .map((person, index) => ({ person, index }))
-    .filter(({ person }) => !excludedIds.includes(person.id))
+  const colors = getAvatarColors(people)
+  const options = people.filter((person) => !excludedIds.includes(person.id))
 
   return (
     <div className="field" role="group" aria-labelledby={labelId}>
@@ -55,7 +54,7 @@ function PersonChips({
         <p className="hint">{emptyText}</p>
       ) : (
         <div className="chips">
-          {options.map(({ person, index }) => {
+          {options.map((person) => {
             const selected = selectedIds.includes(person.id)
             return (
               <button
@@ -71,7 +70,7 @@ function PersonChips({
                     <Icon name="check" />
                   </span>
                 ) : (
-                  <Avatar name={person.name} index={index} />
+                  <Avatar name={person.name} color={colors.get(person.id)} />
                 )}
                 <span className="name">{person.name}</span>
               </button>

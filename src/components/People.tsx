@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getAvatarColors } from '../avatarColors'
 import type { Person } from '../backup'
 import {
   blockImeSubmit,
@@ -61,6 +62,7 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
   const isEmpty = people.length === 0
+  const colors = getAvatarColors(people)
 
   if (isEmpty && editing) setEditing(false)
 
@@ -77,9 +79,9 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
       </h2>
       {!isEmpty && (
         <ul className="people-chips">
-          {people.map((person, index) => (
+          {people.map((person) => (
             <li key={person.id} className="person-chip">
-              <Avatar name={person.name} index={index} />
+              <Avatar name={person.name} color={colors.get(person.id)} />
               <span className="name" title={person.name}>
                 {person.name}
               </span>
@@ -175,11 +177,16 @@ export function PeopleSummary({
   }
 
   const hiddenCount = people.length - MAX_AVATARS
+  const colors = getAvatarColors(people)
   return (
     <button type="button" className="people-summary" onClick={onManage}>
       <span className="avatar-row">
-        {people.slice(0, MAX_AVATARS).map((person, index) => (
-          <Avatar key={person.id} name={person.name} index={index} />
+        {people.slice(0, MAX_AVATARS).map((person) => (
+          <Avatar
+            key={person.id}
+            name={person.name}
+            color={colors.get(person.id)}
+          />
         ))}
         {hiddenCount > 0 && (
           <span className="more" aria-hidden="true">
@@ -199,6 +206,7 @@ export function PeopleDialog({
   onClose,
   ...addProps
 }: PeopleProps & { onClose: () => void }) {
+  const colors = getAvatarColors(people)
   return (
     <Dialog
       variant="full"
@@ -214,9 +222,9 @@ export function PeopleDialog({
         <p className="empty">還沒有成員，先新增第一位吧。</p>
       ) : (
         <ul className="rows">
-          {people.map((person, index) => (
+          {people.map((person) => (
             <li key={person.id} className="row">
-              <Avatar name={person.name} index={index} />
+              <Avatar name={person.name} color={colors.get(person.id)} />
               <span className="row-main">{person.name}</span>
               <button
                 type="button"
