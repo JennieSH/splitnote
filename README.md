@@ -4,7 +4,17 @@
 
 *A small, private bill-splitting app. Record who owes whom and get a short list of transfers to settle up. The interface is in Traditional Chinese.*
 
-![SplitNote 的記帳表單、建議轉帳與個人淨額](docs/screenshot.jpg)
+## 畫面
+
+### 桌機
+
+![桌機版：左側記帳表單與帳務紀錄，右側建議轉帳與個人淨額](docs/desktop.jpg)
+
+### 手機
+
+| 首頁：先看誰該付給誰 | 記一筆：點人名、自動均分 |
+| :---: | :---: |
+| <img src="docs/mobile-home.jpg" width="280" alt="手機版首頁，上方是建議轉帳，下方是帳務紀錄"> | <img src="docs/mobile-form.jpg" width="280" alt="手機版記帳畫面，1000 元由三人分攤"> |
 
 ## 功能
 
@@ -23,7 +33,7 @@
 
 ## 開始使用
 
-需要 Node.js 20.19 以上（20.x），或 22.12 以上。
+建議使用 Node.js 26（已寫在 `.nvmrc`，用 nvm 的話執行 `nvm use` 即可）。最低需求是 20.19 以上的 20.x，或 22.12 以上。
 
 ```bash
 npm install
