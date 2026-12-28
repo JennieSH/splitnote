@@ -5,7 +5,9 @@ import { Icon } from './Icon'
 type DataMenuProps = {
   compact: boolean
   canExport: boolean
+  canExportCsv: boolean
   onExport: () => void
+  onExportCsv: () => void
   onImport: () => void
   onReset: () => void
 }
@@ -13,7 +15,9 @@ type DataMenuProps = {
 export function DataMenu({
   compact,
   canExport,
+  canExportCsv,
   onExport,
+  onExportCsv,
   onImport,
   onReset,
 }: DataMenuProps) {
@@ -89,6 +93,15 @@ export function DataMenu({
           <li>
             <button type="button" onClick={() => select(onImport)}>
               {t.importData}
+            </button>
+          </li>
+          <li className="separated">
+            <button
+              type="button"
+              disabled={!canExportCsv}
+              onClick={() => select(onExportCsv)}
+            >
+              {t.exportCsv}
             </button>
           </li>
           <li className="separated">

@@ -8,6 +8,7 @@ import {
   type Entry,
   type Person,
 } from './backup'
+import { downloadCsv } from './csv'
 import { DataMenu } from './components/DataMenu'
 import { Dialog } from './components/Dialog'
 import { EntryForm } from './components/EntryForm'
@@ -361,7 +362,9 @@ function App() {
             <DataMenu
               compact={isMobile}
               canExport={people.length > 0}
+              canExportCsv={entries.length > 0}
               onExport={handleExport}
+              onExportCsv={() => downloadCsv({ people, entries }, t)}
               onImport={() => fileInputRef.current?.click()}
               onReset={() => setResetOpen(true)}
             />

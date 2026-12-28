@@ -26,6 +26,7 @@ Record who owes whom, and SplitNote works out who should pay whom. Made for grou
 - **Suggested transfers**: entries cancel each other out, leaving a few transfers to settle up.
 - **Balances**: see what each person gets back or owes.
 - **Export and import**: back up to a JSON file, or move your data to another device.
+- **CSV export**: save your entries as a CSV file for Excel, Numbers or Google Sheets. CSV files can't be imported back.
 - **Safe deletion**: clearing data and removing people ask first, and deleting an entry can be undone.
 - **English and Traditional Chinese**: follows your browser language, and you can switch at any time.
 - **Dark mode**: follows your system, and you can switch it yourself.

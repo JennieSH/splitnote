@@ -1,3 +1,5 @@
+import { downloadFile } from './download'
+
 export type Person = {
   id: string
   name: string
@@ -115,21 +117,5 @@ export const parseBackup = (raw: string): BackupData => {
   return { people, entries }
 }
 
-export const downloadBackup = (data: BackupData) => {
-  const now = new Date()
-  const date = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
-  ].join('-')
-  const url = URL.createObjectURL(
-    new Blob([serializeBackup(data)], { type: 'application/json' })
-  )
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `splitnote-${date}.json`
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+export const downloadBackup = (data: BackupData) =>
+  downloadFile(serializeBackup(data), 'application/json', 'json')
