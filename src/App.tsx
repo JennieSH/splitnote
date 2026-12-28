@@ -1,34 +1,422 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
+type Person = {
+  id: string
+  name: string
+}
+
+type Entry = {
+  id: string
+  fromId: string
+  toId: string
+  amount: number
+  note: string
+  createdAt: string
+}
+
+const STORAGE_PEOPLE = 'family-note:people'
+const STORAGE_ENTRIES = 'family-note:entries'
+const CURRENCY = new Intl.NumberFormat('zh-TW', {
+  style: 'currency',
+  currency: 'TWD',
+  maximumFractionDigits: 2,
+})
+
+const createId = () => {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+  return `id_${Date.now()}_${Math.random().toString(16).slice(2)}`
+}
+
+const safeParse = <T,>(raw: string | null, fallback: T): T => {
+  if (!raw) return fallback
+  try {
+    const parsed = JSON.parse(raw)
+    return parsed as T
+  } catch {
+    return fallback
+  }
+}
+
+const toCents = (value: number) => Math.round(value * 100)
+const fromCents = (value: number) => value / 100
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [people, setPeople] = useState<Person[]>(() => {
+    if (typeof window === 'undefined') return []
+    const parsed = safeParse<Person[]>(localStorage.getItem(STORAGE_PEOPLE), [])
+    return Array.isArray(parsed) ? parsed : []
+  })
+  const [entries, setEntries] = useState<Entry[]>(() => {
+    if (typeof window === 'undefined') return []
+    const parsed = safeParse<Entry[]>(localStorage.getItem(STORAGE_ENTRIES), [])
+    return Array.isArray(parsed) ? parsed : []
+  })
+
+  const [peopleOpen, setPeopleOpen] = useState(true)
+  const [nameInput, setNameInput] = useState('')
+  const [fromIds, setFromIds] = useState<string[]>([])
+  const [toId, setToId] = useState('')
+  const [amountInput, setAmountInput] = useState('')
+  const [noteInput, setNoteInput] = useState('')
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PEOPLE, JSON.stringify(people))
+  }, [people])
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_ENTRIES, JSON.stringify(entries))
+  }, [entries])
+
+  const balancesCents = useMemo(() => {
+    const map = new Map<string, number>()
+    people.forEach((person) => map.set(person.id, 0))
+    entries.forEach((entry) => {
+      const amount = toCents(entry.amount)
+      map.set(entry.fromId, (map.get(entry.fromId) ?? 0) - amount)
+      map.set(entry.toId, (map.get(entry.toId) ?? 0) + amount)
+    })
+    return map
+  }, [people, entries])
+
+  const settlements = useMemo(() => {
+    const creditors = [] as { id: string; amount: number }[]
+    const debtors = [] as { id: string; amount: number }[]
+
+    balancesCents.forEach((amount, id) => {
+      if (amount > 0) creditors.push({ id, amount })
+      if (amount < 0) debtors.push({ id, amount: -amount })
+    })
+
+    creditors.sort((a, b) => b.amount - a.amount)
+    debtors.sort((a, b) => b.amount - a.amount)
+
+    const results: { fromId: string; toId: string; amount: number }[] = []
+    let i = 0
+    let j = 0
+
+    while (i < debtors.length && j < creditors.length) {
+      const debtor = debtors[i]
+      const creditor = creditors[j]
+      const transfer = Math.min(debtor.amount, creditor.amount)
+
+      if (transfer > 0) {
+        results.push({
+          fromId: debtor.id,
+          toId: creditor.id,
+          amount: transfer,
+        })
+      }
+
+      debtor.amount -= transfer
+      creditor.amount -= transfer
+
+      if (debtor.amount === 0) i += 1
+      if (creditor.amount === 0) j += 1
+    }
+
+    return results
+  }, [balancesCents])
+
+  const peopleById = useMemo(() => {
+    const map = new Map<string, string>()
+    people.forEach((person) => map.set(person.id, person.name))
+    return map
+  }, [people])
+
+  const amountValue = Number(amountInput)
+  const uniqueFromIds = Array.from(new Set(fromIds))
+  const canAddEntry =
+    uniqueFromIds.length > 0 &&
+    toId &&
+    uniqueFromIds.every((id) => id !== toId) &&
+    Number.isFinite(amountValue) &&
+    Number.isInteger(amountValue) &&
+    amountValue > 0
+
+  const handleAddPerson = () => {
+    const trimmed = nameInput.trim()
+    if (!trimmed) return
+    setPeople((prev) => [...prev, { id: createId(), name: trimmed }])
+    setNameInput('')
+  }
+
+  const handleRemovePerson = (id: string) => {
+    setPeople((prev) => prev.filter((person) => person.id !== id))
+    setEntries((prev) =>
+      prev.filter((entry) => entry.fromId !== id && entry.toId !== id)
+    )
+    if (fromIds.includes(id)) {
+      setFromIds((prev) => prev.filter((personId) => personId !== id))
+    }
+    if (toId === id) setToId('')
+  }
+
+  const handleAddEntry = () => {
+    if (!canAddEntry) return
+    const perPerson = Math.round((amountValue / uniqueFromIds.length) * 100) / 100
+    const newEntries: Entry[] = uniqueFromIds.map((payerId) => ({
+      id: createId(),
+      fromId: payerId,
+      toId,
+      amount: perPerson,
+      note: noteInput.trim(),
+      createdAt: new Date().toISOString(),
+    }))
+    setEntries((prev) => [...newEntries, ...prev])
+    setAmountInput('')
+    setNoteInput('')
+  }
+
+  const handleRemoveEntry = (id: string) => {
+    setEntries((prev) => prev.filter((entry) => entry.id !== id))
+  }
+
+  const handleReset = () => {
+    setPeople([])
+    setEntries([])
+    setFromIds([])
+    setToId('')
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+    <div className="app">
+      <header className="app-header">
+        <div>
+          <p className="eyebrow">Family Note</p>
+          <h1>家庭記帳・快速結算</h1>
+          <p className="subtitle">
+            先新增人員，再記錄「誰要給誰多少錢」，系統會即時算出誰該付給誰。
+          </p>
+        </div>
+        <button className="ghost" onClick={handleReset}>
+          清除所有資料
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+      </header>
+
+      <main className={`layout ${peopleOpen ? 'expanded' : 'compact'}`}>
+        <section
+          className={`card people-card ${peopleOpen ? 'open' : 'collapsed'}`}
+        >
+          <div className="card-title">
+            <div className="title-stack">
+              <h2>人員</h2>
+              <span>{people.length} 人</span>
+              <div className="avatar-row">
+                {people.length === 0 && (
+                  <span className="avatar-empty">尚未新增</span>
+                )}
+                {people.map((person) => (
+                  <span key={person.id} className="avatar">
+                    {person.name.slice(0, 1)}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <button
+              className="ghost small"
+              onClick={() => setPeopleOpen((prev) => !prev)}
+            >
+              {peopleOpen ? '收合' : '展開'}
+            </button>
+          </div>
+          <div className="collapsible">
+            <div className="input-row">
+              <input
+                type="text"
+                placeholder="新增人員姓名"
+                value={nameInput}
+                onChange={(event) => setNameInput(event.target.value)}
+              />
+              <button onClick={handleAddPerson}>新增</button>
+            </div>
+            <ul className="people-list">
+              {people.length === 0 && (
+                <li className="empty">還沒有成員，先新增第一位吧。</li>
+              )}
+              {people.map((person, index) => (
+                <li
+                  key={person.id}
+                  className="pill"
+                  style={{ ['--delay' as string]: `${index * 40}ms` }}
+                >
+                  <span>{person.name}</span>
+                  <button
+                    className="text"
+                    onClick={() => handleRemovePerson(person.id)}
+                  >
+                    移除
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="card">
+          <div className="card-title">
+            <h2>新增帳務</h2>
+            <span>{entries.length} 筆</span>
+          </div>
+          <div className="form-grid">
+            <label>
+              <span>誰要給</span>
+              <select
+                multiple
+                value={fromIds}
+                onChange={(event) => {
+                  const values = Array.from(event.target.selectedOptions).map(
+                    (option) => option.value
+                  )
+                  setFromIds(values)
+                }}
+              >
+                {people.map((person) => (
+                  <option key={person.id} value={person.id}>
+                    {person.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>給誰</span>
+              <select
+                value={toId}
+                onChange={(event) => setToId(event.target.value)}
+              >
+                <option value="">選擇人員</option>
+                {people.map((person) => (
+                  <option key={person.id} value={person.id}>
+                    {person.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>金額</span>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                placeholder="0"
+                value={amountInput}
+                onChange={(event) => setAmountInput(event.target.value)}
+              />
+            </label>
+            <label className="full">
+              <span>備註（可選）</span>
+              <input
+                type="text"
+                placeholder="例如：午餐、車資"
+                value={noteInput}
+                onChange={(event) => setNoteInput(event.target.value)}
+              />
+            </label>
+          </div>
+          <div className="actions">
+            <button onClick={handleAddEntry} disabled={!canAddEntry}>
+              新增帳務
+            </button>
+            {!canAddEntry && (
+              <p className="hint">請選擇付款人、收款人並輸入金額。</p>
+            )}
+          </div>
+
+          <ul className="entry-list">
+            {entries.length === 0 && (
+              <li className="empty">還沒有帳務紀錄。</li>
+            )}
+            {entries.map((entry, index) => (
+              <li
+                key={entry.id}
+                className="entry"
+                style={{ ['--delay' as string]: `${index * 40}ms` }}
+              >
+                <div>
+                  <p className="entry-main">
+                    <strong>{peopleById.get(entry.fromId) ?? '未知'}</strong>
+                    <span> → </span>
+                    <strong>{peopleById.get(entry.toId) ?? '未知'}</strong>
+                  </p>
+                  <p className="entry-sub">
+                    {entry.note || '無備註'}
+                  </p>
+                </div>
+                <div className="entry-meta">
+                  <span>{CURRENCY.format(entry.amount)}</span>
+                  <button
+                    className="text"
+                    onClick={() => handleRemoveEntry(entry.id)}
+                  >
+                    刪除
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="card highlight">
+          <div className="card-title">
+            <h2>結算結果</h2>
+            <span>即時更新</span>
+          </div>
+          <div className="summary">
+            <div>
+              <h3>個人淨額</h3>
+              <ul className="balance-list">
+                {people.length === 0 && (
+                  <li className="empty">新增人員後即可看到淨額。</li>
+                )}
+                {people.map((person) => {
+                  const amount = balancesCents.get(person.id) ?? 0
+                  const positive = amount > 0
+                  const negative = amount < 0
+                  return (
+                    <li key={person.id} className="balance">
+                      <span>{person.name}</span>
+                      <span
+                        className={positive ? 'pos' : negative ? 'neg' : ''}
+                      >
+                        {amount === 0
+                          ? '結清'
+                          : `${positive ? '可收回' : '需支付'} ${CURRENCY.format(
+                              Math.abs(fromCents(amount))
+                            )}`}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+            <div>
+              <h3>建議轉帳</h3>
+              <ul className="balance-list">
+                {settlements.length === 0 && (
+                  <li className="empty">所有人已結清。</li>
+                )}
+                {settlements.map((item, index) => (
+                  <li
+                    key={`${item.fromId}-${item.toId}-${index}`}
+                    className="balance"
+                  >
+                    <span>
+                      {peopleById.get(item.fromId) ?? '未知'} →{' '}
+                      {peopleById.get(item.toId) ?? '未知'}
+                    </span>
+                    <span className="neg">
+                      {CURRENCY.format(fromCents(item.amount))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   )
 }
 
