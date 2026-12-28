@@ -17,6 +17,7 @@ export type BackupData = {
   entries: Entry[]
 }
 
+// 沿用改名前的代號，更改會無法匯入舊備份
 const APP_ID = 'family-note'
 const VERSION = 1
 
@@ -69,7 +70,7 @@ export const parseBackup = (raw: string): BackupData => {
   }
 
   if (!isRecord(data) || data.app !== APP_ID) {
-    throw new Error('這不是 Family Note 的備份檔。')
+    throw new Error('這不是 SplitNote 的備份檔。')
   }
   if (data.version !== VERSION) {
     throw new Error('不支援此備份檔的版本。')
@@ -111,7 +112,7 @@ export const downloadBackup = (data: BackupData) => {
   )
   const link = document.createElement('a')
   link.href = url
-  link.download = `family-note-${date}.json`
+  link.download = `splitnote-${date}.json`
   document.body.append(link)
   link.click()
   link.remove()

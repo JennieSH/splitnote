@@ -164,7 +164,7 @@ export function PeopleSummary({
   if (people.length === 0) {
     return (
       <section className="card welcome">
-        <h2>先新增家人</h2>
+        <h2>先新增成員</h2>
         <p className="hint">
           加入人員後，就能記錄「誰要給誰多少錢」，並即時算出誰該付給誰。
         </p>

@@ -25,6 +25,7 @@ type ImportState =
 /** nextId：刪除時排在後面的那筆，復原時插回它前面；null 代表原本是最後一筆 */
 type RemovedEntry = { entry: Entry; nextId: string | null }
 
+// 沿用改名前的代號，更改會讀不到使用者既有的資料
 const STORAGE_PEOPLE = 'family-note:people'
 const STORAGE_ENTRIES = 'family-note:entries'
 const UNDO_MS = 6000
@@ -329,7 +330,7 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>家庭記帳</h1>
+        <h1>分帳筆記</h1>
         <DataMenu
           compact={isMobile}
           canExport={people.length > 0}
