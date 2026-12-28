@@ -6,19 +6,28 @@ import {
   type Entry,
   type Person,
 } from './backup'
+import { DataMenu } from './components/DataMenu'
+import { Dialog } from './components/Dialog'
+import { EntryForm } from './components/EntryForm'
+import { Icon } from './components/Icon'
+import { Ledger } from './components/Ledger'
+import { PeopleDialog, PeopleStrip, PeopleSummary } from './components/People'
+import { BalanceList, Settlements } from './components/Summary'
+import { focusAfterUpdate, PEOPLE_HEADING_ID } from './dom'
+import { splitAmount } from './split'
+import { useIsMobile } from './useIsMobile'
 import './App.css'
 
 type ImportState =
   | { status: 'confirm'; fileName: string; data: BackupData }
   | { status: 'success' | 'error'; message: string }
 
+/** nextId：刪除時排在後面的那筆，復原時插回它前面；null 代表原本是最後一筆 */
+type RemovedEntry = { entry: Entry; nextId: string | null }
+
 const STORAGE_PEOPLE = 'family-note:people'
 const STORAGE_ENTRIES = 'family-note:entries'
-const CURRENCY = new Intl.NumberFormat('zh-TW', {
-  style: 'currency',
-  currency: 'TWD',
-  maximumFractionDigits: 2,
-})
+const UNDO_MS = 6000
 
 const createId = () => {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -52,13 +61,18 @@ function App() {
     return Array.isArray(parsed) ? parsed : []
   })
 
-  const [peopleOpen, setPeopleOpen] = useState(true)
   const [nameInput, setNameInput] = useState('')
   const [fromIds, setFromIds] = useState<string[]>([])
   const [toId, setToId] = useState('')
   const [amountInput, setAmountInput] = useState('')
   const [noteInput, setNoteInput] = useState('')
   const [importState, setImportState] = useState<ImportState | null>(null)
+  const [removed, setRemoved] = useState<RemovedEntry | null>(null)
+  const [personToRemove, setPersonToRemove] = useState<Person | null>(null)
+  const [resetOpen, setResetOpen] = useState(false)
+  // 僅手機版使用的全螢幕視窗
+  const [mobileView, setMobileView] = useState<'form' | 'people' | null>(null)
+  const isMobile = useIsMobile()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -68,6 +82,12 @@ function App() {
   useEffect(() => {
     localStorage.setItem(STORAGE_ENTRIES, JSON.stringify(entries))
   }, [entries])
+
+  useEffect(() => {
+    if (!removed) return
+    const timer = setTimeout(() => setRemoved(null), UNDO_MS)
+    return () => clearTimeout(timer)
+  }, [removed])
 
   const balancesCents = useMemo(() => {
     const map = new Map<string, number>()
@@ -126,14 +146,19 @@ function App() {
   }, [people])
 
   const amountValue = Number(amountInput)
-  const uniqueFromIds = Array.from(new Set(fromIds))
-  const canAddEntry =
-    uniqueFromIds.length > 0 &&
-    toId &&
-    uniqueFromIds.every((id) => id !== toId) &&
+  const isAmountValid =
     Number.isFinite(amountValue) &&
     Number.isInteger(amountValue) &&
     amountValue > 0
+  // 依人員清單順序，除不盡的零頭才會固定由前面的人負擔
+  const uniqueFromIds = people
+    .map((person) => person.id)
+    .filter((id) => fromIds.includes(id))
+  const canAddEntry =
+    uniqueFromIds.length > 0 &&
+    toId !== '' &&
+    uniqueFromIds.every((id) => id !== toId) &&
+    isAmountValid
 
   const handleAddPerson = () => {
     const trimmed = nameInput.trim()
@@ -151,26 +176,46 @@ function App() {
       setFromIds((prev) => prev.filter((personId) => personId !== id))
     }
     if (toId === id) setToId('')
+    setRemoved(null)
   }
 
   const handleAddEntry = () => {
     if (!canAddEntry) return
-    const perPerson = Math.round((amountValue / uniqueFromIds.length) * 100) / 100
-    const newEntries: Entry[] = uniqueFromIds.map((payerId) => ({
+    const shares = splitAmount(amountValue, uniqueFromIds.length)
+    const newEntries: Entry[] = uniqueFromIds.map((payerId, index) => ({
       id: createId(),
       fromId: payerId,
       toId,
-      amount: perPerson,
+      amount: shares[index],
       note: noteInput.trim(),
       createdAt: new Date().toISOString(),
     }))
     setEntries((prev) => [...newEntries, ...prev])
     setAmountInput('')
     setNoteInput('')
+    setMobileView(null)
   }
 
   const handleRemoveEntry = (id: string) => {
+    const index = entries.findIndex((entry) => entry.id === id)
+    if (index === -1) return
+    setRemoved({
+      entry: entries[index],
+      nextId: entries[index + 1]?.id ?? null,
+    })
     setEntries((prev) => prev.filter((entry) => entry.id !== id))
+  }
+
+  const handleUndoRemove = () => {
+    if (!removed) return
+    const { entry, nextId } = removed
+    setEntries((prev) => {
+      const index = prev.findIndex((item) => item.id === nextId)
+      return index === -1
+        ? [...prev, entry]
+        : [...prev.slice(0, index), entry, ...prev.slice(index)]
+    })
+    setRemoved(null)
   }
 
   const handleReset = () => {
@@ -179,6 +224,7 @@ function App() {
     setFromIds([])
     setToId('')
     setImportState(null)
+    setRemoved(null)
   }
 
   const handleSelectFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -204,309 +250,287 @@ function App() {
     setEntries(data.entries)
     setFromIds([])
     setToId('')
+    setRemoved(null)
     setImportState({
       status: 'success',
       message: `已匯入 ${data.people.length} 位人員、${data.entries.length} 筆帳務。`,
     })
   }
 
+  const handleExport = () => downloadBackup({ people, entries })
+
+  const entryForm = (
+    <EntryForm
+      amountFirst={isMobile}
+      people={people}
+      payerIds={uniqueFromIds}
+      payeeId={toId}
+      amountInput={amountInput}
+      noteInput={noteInput}
+      isAmountValid={isAmountValid}
+      canSubmit={canAddEntry}
+      onTogglePayer={(id) =>
+        setFromIds((prev) =>
+          prev.includes(id)
+            ? prev.filter((personId) => personId !== id)
+            : [...prev, id]
+        )
+      }
+      onTogglePayee={(id) => setToId((prev) => (prev === id ? '' : id))}
+      onAmountChange={setAmountInput}
+      onNoteChange={setNoteInput}
+      onSubmit={handleAddEntry}
+    />
+  )
+
+  const ledger = (
+    <Ledger
+      entries={entries}
+      peopleById={peopleById}
+      removedEntry={removed?.entry ?? null}
+      onRemove={handleRemoveEntry}
+      onUndo={handleUndoRemove}
+    />
+  )
+
+  const balanceList = (
+    <BalanceList
+      balances={people.map((person) => ({
+        person,
+        amount: fromCents(balancesCents.get(person.id) ?? 0),
+      }))}
+    />
+  )
+
+  const settlementProps = {
+    settlements: settlements.map((item) => ({
+      ...item,
+      amount: fromCents(item.amount),
+    })),
+    peopleById,
+    hasEntries: entries.length > 0,
+  }
+
+  const peopleProps = {
+    people,
+    name: nameInput,
+    onNameChange: setNameInput,
+    onAdd: handleAddPerson,
+    onRemove: setPersonToRemove,
+  }
+
+  const removeCount = personToRemove
+    ? entries.filter(
+        (entry) =>
+          entry.fromId === personToRemove.id || entry.toId === personToRemove.id
+      ).length
+    : 0
+
   return (
     <div className="app">
       <header className="app-header">
-        <div>
-          <p className="eyebrow">Family Note</p>
-          <h1>家庭記帳・快速結算</h1>
-          <p className="subtitle">
-            先新增人員，再記錄「誰要給誰多少錢」，系統會即時算出誰該付給誰。
-          </p>
-        </div>
-        <div className="header-actions">
-          <button
-            className="ghost"
-            onClick={() => downloadBackup({ people, entries })}
-            disabled={people.length === 0}
-          >
-            匯出
-          </button>
-          <button
-            className="ghost"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            匯入
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,application/json"
-            aria-label="選擇備份檔"
-            hidden
-            onChange={handleSelectFile}
-          />
-          <button className="ghost" onClick={handleReset}>
-            清除所有資料
-          </button>
-        </div>
+        <h1>家庭記帳</h1>
+        <DataMenu
+          compact={isMobile}
+          canExport={people.length > 0}
+          onExport={handleExport}
+          onImport={() => fileInputRef.current?.click()}
+          onReset={() => setResetOpen(true)}
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          aria-label="選擇備份檔"
+          hidden
+          onChange={handleSelectFile}
+        />
       </header>
 
-      {importState && (
-        <div
-          className={`notice ${importState.status}`}
-          role={importState.status === 'success' ? 'status' : 'alert'}
-        >
-          {importState.status === 'confirm' ? (
+      <div className="notice-region" role="status">
+        {importState && importState.status !== 'confirm' && (
+          <div className={`notice ${importState.status}`}>
+            <p>{importState.message}</p>
+            <button
+              type="button"
+              className="button quiet"
+              onClick={() => setImportState(null)}
+            >
+              關閉
+            </button>
+          </div>
+        )}
+      </div>
+
+      {isMobile ? (
+        <main className="stack">
+          <PeopleSummary
+            people={people}
+            onManage={() => setMobileView('people')}
+          />
+          {(people.length > 0 || entries.length > 0) && (
             <>
-              <p>
-                「{importState.fileName}」包含 {importState.data.people.length}{' '}
-                位人員、{importState.data.entries.length}{' '}
-                筆帳務。匯入後會取代目前的 {people.length} 位人員、
-                {entries.length} 筆帳務，且無法復原。
-              </p>
-              <div className="notice-actions">
+              <Settlements {...settlementProps}>
+                <details className="balance-details">
+                  <summary>
+                    查看個人淨額
+                    <Icon name="chevron" />
+                  </summary>
+                  {balanceList}
+                </details>
+              </Settlements>
+              {ledger}
+              <div className="bottom-bar">
                 <button
-                  className="small"
-                  onClick={() => handleConfirmImport(importState.data)}
+                  type="button"
+                  className="button primary block"
+                  onClick={() => setMobileView('form')}
                 >
-                  確認匯入
-                </button>
-                <button
-                  className="ghost small"
-                  onClick={() => setImportState(null)}
-                >
-                  取消
+                  <Icon name="plus" />
+                  記一筆
                 </button>
               </div>
-            </>
-          ) : (
-            <>
-              <p>{importState.message}</p>
-              <button className="text" onClick={() => setImportState(null)}>
-                關閉
-              </button>
             </>
           )}
-        </div>
+        </main>
+      ) : (
+        <main className="stack">
+          <PeopleStrip {...peopleProps} />
+          <div className="columns">
+            <div className="stack">
+              <section className="card">
+                <div className="card-title">
+                  <h2>記一筆</h2>
+                </div>
+                {entryForm}
+              </section>
+              {ledger}
+            </div>
+            <div className="stack">
+              <Settlements {...settlementProps} />
+              <section className="card">
+                <div className="card-title">
+                  <h2>個人淨額</h2>
+                </div>
+                {balanceList}
+              </section>
+            </div>
+          </div>
+        </main>
       )}
 
-      <main className={`layout ${peopleOpen ? 'expanded' : 'compact'}`}>
-        <section
-          className={`card people-card ${peopleOpen ? 'open' : 'collapsed'}`}
+      {isMobile && mobileView === 'form' && (
+        <Dialog
+          variant="full"
+          title="記一筆"
+          onClose={() => setMobileView(null)}
         >
-          <div className="card-title">
-            <div className="title-stack">
-              <h2>人員</h2>
-              <span>{people.length} 人</span>
-              <div className="avatar-row">
-                {people.length === 0 && (
-                  <span className="avatar-empty">尚未新增</span>
-                )}
-                {people.map((person) => (
-                  <span key={person.id} className="avatar">
-                    {person.name.slice(0, 1)}
-                  </span>
-                ))}
-              </div>
-            </div>
+          {entryForm}
+        </Dialog>
+      )}
+
+      {isMobile && mobileView === 'people' && (
+        <PeopleDialog {...peopleProps} onClose={() => setMobileView(null)} />
+      )}
+
+      {importState?.status === 'confirm' && (
+        <Dialog title="匯入備份？" onClose={() => setImportState(null)}>
+          <p>
+            「{importState.fileName}」包含 {importState.data.people.length}{' '}
+            位人員、{importState.data.entries.length}{' '}
+            筆帳務。匯入後會取代目前的 {people.length} 位人員、
+            {entries.length} 筆帳務，且無法復原。
+          </p>
+          <div className="dialog-actions">
             <button
-              className="ghost small"
-              onClick={() => setPeopleOpen((prev) => !prev)}
+              type="button"
+              className="button ghost"
+              data-autofocus
+              onClick={() => setImportState(null)}
             >
-              {peopleOpen ? '收合' : '展開'}
+              取消
+            </button>
+            <button
+              type="button"
+              className="button primary"
+              onClick={() => handleConfirmImport(importState.data)}
+            >
+              確認匯入
             </button>
           </div>
-          <div className="collapsible">
-            <div className="input-row">
-              <input
-                type="text"
-                placeholder="新增人員姓名"
-                value={nameInput}
-                onChange={(event) => setNameInput(event.target.value)}
-              />
-              <button onClick={handleAddPerson}>新增</button>
-            </div>
-            <ul className="people-list">
-              {people.length === 0 && (
-                <li className="empty">還沒有成員，先新增第一位吧。</li>
-              )}
-              {people.map((person, index) => (
-                <li
-                  key={person.id}
-                  className="pill"
-                  style={{ ['--delay' as string]: `${index * 40}ms` }}
-                >
-                  <span>{person.name}</span>
-                  <button
-                    className="text"
-                    onClick={() => handleRemovePerson(person.id)}
-                  >
-                    移除
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        </Dialog>
+      )}
 
-        <section className="card">
-          <div className="card-title">
-            <h2>新增帳務</h2>
-            <span>{entries.length} 筆</span>
-          </div>
-          <div className="form-grid">
-            <label>
-              <span>誰要給</span>
-              <select
-                multiple
-                value={fromIds}
-                onChange={(event) => {
-                  const values = Array.from(event.target.selectedOptions).map(
-                    (option) => option.value
-                  )
-                  setFromIds(values)
-                }}
-              >
-                {people.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {person.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>給誰</span>
-              <select
-                value={toId}
-                onChange={(event) => setToId(event.target.value)}
-              >
-                <option value="">選擇人員</option>
-                {people.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {person.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>金額</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                placeholder="0"
-                value={amountInput}
-                onChange={(event) => setAmountInput(event.target.value)}
-              />
-            </label>
-            <label className="full">
-              <span>備註（可選）</span>
-              <input
-                type="text"
-                placeholder="例如：午餐、車資"
-                value={noteInput}
-                onChange={(event) => setNoteInput(event.target.value)}
-              />
-            </label>
-          </div>
-          <div className="actions">
-            <button onClick={handleAddEntry} disabled={!canAddEntry}>
-              新增帳務
+      {resetOpen && (
+        <Dialog title="清除所有資料？" onClose={() => setResetOpen(false)}>
+          <p>
+            會刪除 {people.length} 位人員、{entries.length} 筆帳務，且無法復原。
+          </p>
+          <div className="dialog-actions">
+            <button
+              type="button"
+              className="button quiet push"
+              disabled={people.length === 0}
+              onClick={handleExport}
+            >
+              先匯出備份
             </button>
-            {!canAddEntry && (
-              <p className="hint">請選擇付款人、收款人並輸入金額。</p>
-            )}
+            <button
+              type="button"
+              className="button ghost"
+              data-autofocus
+              onClick={() => setResetOpen(false)}
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              className="button danger"
+              onClick={() => {
+                setResetOpen(false)
+                handleReset()
+              }}
+            >
+              清除
+            </button>
           </div>
+        </Dialog>
+      )}
 
-          <ul className="entry-list">
-            {entries.length === 0 && (
-              <li className="empty">還沒有帳務紀錄。</li>
-            )}
-            {entries.map((entry, index) => (
-              <li
-                key={entry.id}
-                className="entry"
-                style={{ ['--delay' as string]: `${index * 40}ms` }}
-              >
-                <div>
-                  <p className="entry-main">
-                    <strong>{peopleById.get(entry.fromId) ?? '未知'}</strong>
-                    <span> → </span>
-                    <strong>{peopleById.get(entry.toId) ?? '未知'}</strong>
-                  </p>
-                  <p className="entry-sub">
-                    {entry.note || '無備註'}
-                  </p>
-                </div>
-                <div className="entry-meta">
-                  <span>{CURRENCY.format(entry.amount)}</span>
-                  <button
-                    className="text"
-                    onClick={() => handleRemoveEntry(entry.id)}
-                  >
-                    刪除
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="card highlight">
-          <div className="card-title">
-            <h2>結算結果</h2>
-            <span>即時更新</span>
+      {personToRemove && (
+        <Dialog
+          title={`移除「${personToRemove.name}」？`}
+          onClose={() => setPersonToRemove(null)}
+        >
+          <p>
+            {removeCount > 0
+              ? `會一併刪除與「${personToRemove.name}」有關的 ${removeCount} 筆帳務，且無法復原。`
+              : `「${personToRemove.name}」沒有相關帳務，不會影響其他紀錄。`}
+          </p>
+          <div className="dialog-actions">
+            <button
+              type="button"
+              className="button ghost"
+              data-autofocus
+              onClick={() => setPersonToRemove(null)}
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              className="button danger"
+              onClick={() => {
+                setPersonToRemove(null)
+                handleRemovePerson(personToRemove.id)
+                // 原本的移除按鈕已不存在
+                focusAfterUpdate(PEOPLE_HEADING_ID)
+              }}
+            >
+              移除
+            </button>
           </div>
-          <div className="summary">
-            <div>
-              <h3>個人淨額</h3>
-              <ul className="balance-list">
-                {people.length === 0 && (
-                  <li className="empty">新增人員後即可看到淨額。</li>
-                )}
-                {people.map((person) => {
-                  const amount = balancesCents.get(person.id) ?? 0
-                  const positive = amount > 0
-                  const negative = amount < 0
-                  return (
-                    <li key={person.id} className="balance">
-                      <span>{person.name}</span>
-                      <span
-                        className={positive ? 'pos' : negative ? 'neg' : ''}
-                      >
-                        {amount === 0
-                          ? '結清'
-                          : `${positive ? '可收回' : '需支付'} ${CURRENCY.format(
-                              Math.abs(fromCents(amount))
-                            )}`}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-            <div>
-              <h3>建議轉帳</h3>
-              <ul className="balance-list">
-                {settlements.length === 0 && (
-                  <li className="empty">所有人已結清。</li>
-                )}
-                {settlements.map((item, index) => (
-                  <li
-                    key={`${item.fromId}-${item.toId}-${index}`}
-                    className="balance"
-                  >
-                    <span>
-                      {peopleById.get(item.fromId) ?? '未知'} →{' '}
-                      {peopleById.get(item.toId) ?? '未知'}
-                    </span>
-                    <span className="neg">
-                      {CURRENCY.format(fromCents(item.amount))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      </main>
+        </Dialog>
+      )}
     </div>
   )
 }

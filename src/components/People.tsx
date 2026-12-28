@@ -1,0 +1,235 @@
+import { useState } from 'react'
+import type { Person } from '../backup'
+import {
+  blockImeSubmit,
+  focusAfterUpdate,
+  isImeKey,
+  PEOPLE_HEADING_ID,
+} from '../dom'
+import { Avatar } from './Avatar'
+import { Dialog } from './Dialog'
+import { Icon } from './Icon'
+
+const ADD_BUTTON_ID = 'add-person'
+const MAX_AVATARS = 6
+
+type AddPersonProps = {
+  name: string
+  onNameChange: (name: string) => void
+  onAdd: () => void
+}
+
+type PeopleProps = AddPersonProps & {
+  people: Person[]
+  onRemove: (person: Person) => void
+}
+
+function AddPersonForm({
+  name,
+  onNameChange,
+  onAdd,
+  focusOn,
+}: AddPersonProps & { focusOn?: 'mount' | 'dialog' }) {
+  return (
+    <form
+      className="add-person"
+      onKeyDown={blockImeSubmit}
+      onSubmit={(event) => {
+        event.preventDefault()
+        onAdd()
+      }}
+    >
+      <input
+        type="text"
+        placeholder="新增人員姓名"
+        aria-label="新增人員姓名"
+        autoComplete="off"
+        autoFocus={focusOn === 'mount'}
+        data-autofocus={focusOn === 'dialog' || undefined}
+        value={name}
+        onChange={(event) => onNameChange(event.target.value)}
+      />
+      <button type="submit" className="button primary">
+        新增
+      </button>
+    </form>
+  )
+}
+
+/** 桌面版：橫向人員列 */
+export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
+  const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const isEmpty = people.length === 0
+
+  if (isEmpty && editing) setEditing(false)
+
+  const closeAdding = () => {
+    setAdding(false)
+    addProps.onNameChange('')
+    focusAfterUpdate(ADD_BUTTON_ID)
+  }
+
+  return (
+    <section className="people-strip" aria-labelledby={PEOPLE_HEADING_ID}>
+      <h2 id={PEOPLE_HEADING_ID} className="visually-hidden" tabIndex={-1}>
+        人員
+      </h2>
+      {!isEmpty && (
+        <ul className="people-chips">
+          {people.map((person, index) => (
+            <li key={person.id} className="person-chip">
+              <Avatar name={person.name} index={index} />
+              <span className="name" title={person.name}>
+                {person.name}
+              </span>
+              {editing && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={`移除${person.name}`}
+                  onClick={() => onRemove(person)}
+                >
+                  <Icon name="close" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding || isEmpty ? (
+        <div
+          className="add-person-inline"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !isEmpty && !isImeKey(event)) {
+              closeAdding()
+            }
+          }}
+        >
+          <AddPersonForm
+            {...addProps}
+            focusOn={adding ? 'mount' : undefined}
+            onAdd={() => {
+              // 新增第一位後仍保持開啟，方便連續輸入
+              setAdding(true)
+              addProps.onAdd()
+            }}
+          />
+          {!isEmpty && (
+            <button type="button" className="button ghost" onClick={closeAdding}>
+              完成
+            </button>
+          )}
+        </div>
+      ) : (
+        <button
+          type="button"
+          id={ADD_BUTTON_ID}
+          className="add-chip"
+          onClick={() => setAdding(true)}
+        >
+          <Icon name="plus" />
+          新增人員
+        </button>
+      )}
+      {!isEmpty && (
+        <button
+          type="button"
+          className="button quiet"
+          aria-pressed={editing}
+          onClick={() => setEditing((prev) => !prev)}
+        >
+          編輯人員
+        </button>
+      )}
+      {isEmpty && (
+        <p className="hint">
+          先新增人員，再記錄「誰要給誰多少錢」，系統會即時算出誰該付給誰。
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** 手機版：頭像列，點擊後開啟人員管理 */
+export function PeopleSummary({
+  people,
+  onManage,
+}: {
+  people: Person[]
+  onManage: () => void
+}) {
+  if (people.length === 0) {
+    return (
+      <section className="card welcome">
+        <h2>先新增家人</h2>
+        <p className="hint">
+          加入人員後，就能記錄「誰要給誰多少錢」，並即時算出誰該付給誰。
+        </p>
+        <button type="button" className="button primary" onClick={onManage}>
+          <Icon name="plus" />
+          新增人員
+        </button>
+      </section>
+    )
+  }
+
+  const hiddenCount = people.length - MAX_AVATARS
+  return (
+    <button type="button" className="people-summary" onClick={onManage}>
+      <span className="avatar-row">
+        {people.slice(0, MAX_AVATARS).map((person, index) => (
+          <Avatar key={person.id} name={person.name} index={index} />
+        ))}
+        {hiddenCount > 0 && (
+          <span className="more" aria-hidden="true">
+            +{hiddenCount}
+          </span>
+        )}
+      </span>
+      <span>{people.length} 人 · 管理</span>
+    </button>
+  )
+}
+
+/** 手機版：人員管理 */
+export function PeopleDialog({
+  people,
+  onRemove,
+  onClose,
+  ...addProps
+}: PeopleProps & { onClose: () => void }) {
+  return (
+    <Dialog
+      variant="full"
+      title="管理人員"
+      titleId={PEOPLE_HEADING_ID}
+      onClose={onClose}
+    >
+      <AddPersonForm
+        {...addProps}
+        focusOn={people.length === 0 ? 'dialog' : undefined}
+      />
+      {people.length === 0 ? (
+        <p className="empty">還沒有成員，先新增第一位吧。</p>
+      ) : (
+        <ul className="rows">
+          {people.map((person, index) => (
+            <li key={person.id} className="row">
+              <Avatar name={person.name} index={index} />
+              <span className="row-main">{person.name}</span>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={`移除${person.name}`}
+                onClick={() => onRemove(person)}
+              >
+                <Icon name="trash" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
+  )
+}
