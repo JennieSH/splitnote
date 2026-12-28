@@ -63,8 +63,6 @@ React 19、TypeScript、Vite，沒有其他執行期套件。
 
 介面文字集中在 `src/i18n.ts`。
 
-程式裡的帳務儲存鍵和備份代號仍是 `family-note`，這是專案的舊名稱，為了相容既有資料而保留。
-
 ## 授權
 
 [MIT](LICENSE)

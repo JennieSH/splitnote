@@ -17,8 +17,7 @@ export type BackupData = {
   entries: Entry[]
 }
 
-// 沿用改名前的代號，更改會無法匯入舊備份
-const APP_ID = 'family-note'
+const APP_ID = 'splitnote'
 const VERSION = 1
 
 export type BackupErrorCode =

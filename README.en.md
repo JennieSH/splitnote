@@ -63,8 +63,6 @@ The build is fully static, so any static host will do. It expects to be served f
 
 React 19, TypeScript and Vite, with no other runtime dependencies. Interface text lives in `src/i18n.ts`.
 
-The storage keys for entries and the backup identifier still use `family-note`, the project's former name, so that existing data keeps working.
-
 ## License
 
 [MIT](LICENSE)

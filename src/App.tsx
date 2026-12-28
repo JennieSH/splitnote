@@ -30,9 +30,8 @@ type ImportState =
 /** nextId：刪除時排在後面的那筆，復原時插回它前面；null 代表原本是最後一筆 */
 type RemovedEntry = { entry: Entry; nextId: string | null }
 
-// 沿用改名前的代號，更改會讀不到使用者既有的資料
-const STORAGE_PEOPLE = 'family-note:people'
-const STORAGE_ENTRIES = 'family-note:entries'
+const STORAGE_PEOPLE = 'splitnote:people'
+const STORAGE_ENTRIES = 'splitnote:entries'
 const UNDO_MS = 6000
 
 const createId = () => {
