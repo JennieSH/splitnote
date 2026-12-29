@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react'
 
+export const TRANSFERS_HEADING_ID = 'transfers-heading'
 export const PEOPLE_HEADING_ID = 'people-heading'
 
 /** 輸入法組字中。Safari 確認選字時 isComposing 已是 false，需靠 keyCode 229 判斷。 */

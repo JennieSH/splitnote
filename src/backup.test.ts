@@ -45,6 +45,14 @@ describe('backup', () => {
     expect(parseBackup(serializeBackup(data))).toEqual(data)
   })
 
+  it('restores payments', () => {
+    const withPayment: BackupData = {
+      ...data,
+      entries: [{ ...entry, kind: 'payment' }],
+    }
+    expect(parseBackup(serializeBackup(withPayment))).toEqual(withPayment)
+  })
+
   it('restores an empty backup', () => {
     const empty = { people: [], entries: [] }
     expect(parseBackup(serializeBackup(empty))).toEqual(empty)
@@ -82,6 +90,7 @@ describe('backup', () => {
     ['duplicate entries', { entries: [entry, entry] }],
     ['a negative amount', { entries: [{ ...entry, amount: -1 }] }],
     ['a text amount', { entries: [{ ...entry, amount: '100' }] }],
+    ['an unknown kind', { entries: [{ ...entry, kind: 'other' }] }],
     ['a missing note', { entries: [{ ...entry, note: undefined }] }],
   ])('rejects %s', (_, changes) => {
     expect(errorCode(backupWith(changes))).toBe('corrupted')

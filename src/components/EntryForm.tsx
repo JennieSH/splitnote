@@ -1,9 +1,8 @@
 import type { Person } from '../backup'
 import { blockImeSubmit } from '../dom'
-import { formatMoney } from '../format'
-import { useMessages, type Messages } from '../i18n'
-import { splitAmount } from '../split'
+import { useMessages } from '../i18n'
 import { PersonChips } from './PersonChips'
+import { SplitLine } from './SplitLine'
 
 type EntryFormProps = {
   /** 手機版金額優先並放大 */
@@ -21,29 +20,6 @@ type EntryFormProps = {
   onAmountChange: (value: string) => void
   onNoteChange: (value: string) => void
   onSubmit: () => void
-}
-
-const describeSplit = (t: Messages, total: number, count: number) => {
-  const shares = splitAmount(total, count)
-  const high = shares[0]
-  const low = shares[count - 1]
-  if (high === low) return t.splitEvenly(count, formatMoney(high))
-  const highCount = shares.filter((share) => share === high).length
-  return t.splitUnevenly(
-    count,
-    { count: highCount, share: formatMoney(high) },
-    { count: count - highCount, share: formatMoney(low) }
-  )
-}
-
-const describeOwnShare = (
-  t: Messages,
-  total: number,
-  payerIds: string[],
-  payee: Person
-) => {
-  const own = splitAmount(total, payerIds.length)[payerIds.indexOf(payee.id)]
-  return t.ownShare(payee.name, formatMoney(own), formatMoney(total - own))
 }
 
 export function EntryForm({
@@ -142,24 +118,23 @@ export function EntryForm({
           {noteField}
         </div>
       )}
-      {payerIds.length > 1 && isAmountValid && (
-        <p className="split-line">
-          {describeSplit(t, Number(amountInput), payerIds.length)}
-          {payeeShares && (
-            <span className="split-note">
-              {describeOwnShare(t, Number(amountInput), payerIds, payee)}
-            </span>
-          )}
-        </p>
-      )}
-      <button
-        type="submit"
-        className="button primary block"
-        disabled={!canSubmit}
-      >
-        {t.addEntry}
-      </button>
-      {missing.length > 0 && <p className="hint">{t.stillNeeded(missing)}</p>}
+      <div className="form-footer">
+        {payerIds.length > 1 && isAmountValid && (
+          <SplitLine
+            total={Number(amountInput)}
+            payerIds={payerIds}
+            payee={payee}
+          />
+        )}
+        <button
+          type="submit"
+          className="button primary block"
+          disabled={!canSubmit}
+        >
+          {t.addEntry}
+        </button>
+        {missing.length > 0 && <p className="hint">{t.stillNeeded(missing)}</p>}
+      </div>
     </form>
   )
 }

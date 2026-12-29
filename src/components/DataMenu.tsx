@@ -3,7 +3,6 @@ import { useMessages } from '../i18n'
 import { Icon } from './Icon'
 
 type DataMenuProps = {
-  compact: boolean
   canExport: boolean
   canExportCsv: boolean
   onExport: () => void
@@ -13,7 +12,6 @@ type DataMenuProps = {
 }
 
 export function DataMenu({
-  compact,
   canExport,
   canExportCsv,
   onExport,
@@ -64,20 +62,13 @@ export function DataMenu({
       <button
         type="button"
         ref={triggerRef}
-        className={compact ? 'icon-button' : 'button ghost'}
-        aria-label={compact ? t.data : undefined}
+        className="button ghost"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         onClick={() => setOpen((prev) => !prev)}
       >
-        {compact ? (
-          <Icon name="menu" />
-        ) : (
-          <>
-            {t.data}
-            <Icon name="chevron" />
-          </>
-        )}
+        {t.data}
+        <Icon name="chevron" />
       </button>
       {open && (
         <ul className="menu-list" id={listId}>

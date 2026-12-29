@@ -1,4 +1,5 @@
 import type { BackupData } from './backup'
+import { describeEntry } from './describe'
 import { downloadFile, toDateString } from './download'
 import type { Messages } from './i18n'
 
@@ -18,7 +19,14 @@ export const serializeCsv = (
     escapeText(names.get(entry.fromId) ?? t.unknown),
     escapeText(names.get(entry.toId) ?? t.unknown),
     String(entry.amount),
-    escapeText(entry.note),
+    // 欄位方向與加總一致，另在備註說明是還款
+    escapeText(
+      entry.kind === 'payment'
+        ? [describeEntry(t, names, entry), entry.note]
+            .filter(Boolean)
+            .join(' · ')
+        : entry.note
+    ),
   ])
   // 開頭的 BOM 讓 Excel 以 UTF-8 開啟，中文才不會變亂碼
   return (

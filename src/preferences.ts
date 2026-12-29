@@ -22,13 +22,13 @@ export const useLanguage = () => {
     document.title = MESSAGES[language].documentTitle
   }, [language])
 
-  const toggleLanguage = () => {
-    const next = language === 'zh' ? 'en' : 'zh'
+  const chooseLanguage = (next: Language) => {
     localStorage.setItem(LANGUAGE_KEY, next)
     setLanguage(next)
   }
+  const toggleLanguage = () => chooseLanguage(language === 'zh' ? 'en' : 'zh')
 
-  return { language, toggleLanguage }
+  return { language, chooseLanguage, toggleLanguage }
 }
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -59,16 +59,17 @@ export const useTheme = () => {
       ?.setAttribute('content', theme === 'dark' ? '#181818' : '#ffffff')
   }, [theme])
 
-  const toggleTheme = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark'
-    if (next === system) {
-      localStorage.removeItem(THEME_KEY)
-      setSaved(null)
-    } else {
-      localStorage.setItem(THEME_KEY, next)
-      setSaved(next)
-    }
+  /** null 代表跟隨系統 */
+  const chooseTheme = (next: Theme | null) => {
+    if (next) localStorage.setItem(THEME_KEY, next)
+    else localStorage.removeItem(THEME_KEY)
+    setSaved(next)
   }
 
-  return { theme, toggleTheme }
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    chooseTheme(next === system ? null : next)
+  }
+
+  return { theme, savedTheme: saved, chooseTheme, toggleTheme }
 }

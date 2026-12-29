@@ -1,28 +1,32 @@
-import type { ReactNode } from 'react'
 import { getAvatarColors } from '../avatarColors'
 import type { Person } from '../backup'
+import { TRANSFERS_HEADING_ID } from '../dom'
 import { formatMoney } from '../format'
 import { useMessages } from '../i18n'
 import { Avatar } from './Avatar'
 
+export type SettlementItem = { fromId: string; toId: string; amount: number }
+
 type SettlementsProps = {
-  settlements: { fromId: string; toId: string; amount: number }[]
+  settlements: SettlementItem[]
   peopleById: Map<string, string>
   hasEntries: boolean
-  children?: ReactNode
+  onMarkPaid: (item: SettlementItem) => void
 }
 
 export function Settlements({
   settlements,
   peopleById,
   hasEntries,
-  children,
+  onMarkPaid,
 }: SettlementsProps) {
   const t = useMessages()
   return (
     <section className="card highlight">
       <div className="card-title">
-        <h2>{t.transfers}</h2>
+        <h2 id={TRANSFERS_HEADING_ID} tabIndex={-1}>
+          {t.transfers}
+        </h2>
         {settlements.length > 0 && (
           <span>{t.transferCount(settlements.length)}</span>
         )}
@@ -36,13 +40,19 @@ export function Settlements({
               <span className="row-main">
                 {peopleById.get(item.fromId) ?? t.unknown} →{' '}
                 {peopleById.get(item.toId) ?? t.unknown}
+                <span className="amount large">{formatMoney(item.amount)}</span>
               </span>
-              <span className="amount large">{formatMoney(item.amount)}</span>
+              <button
+                type="button"
+                className="button ghost"
+                onClick={() => onMarkPaid(item)}
+              >
+                {t.markPaid}
+              </button>
             </li>
           ))}
         </ul>
       )}
-      {children}
     </section>
   )
 }

@@ -12,6 +12,8 @@ export type Entry = {
   amount: number
   note: string
   createdAt: string
+  /** 還款紀錄：fromId 是收款人、toId 是付款人，用來抵銷原本的欠款 */
+  kind?: 'payment'
 }
 
 export type BackupData = {
@@ -59,7 +61,8 @@ const isEntry = (value: unknown): value is Entry =>
   Number.isFinite(value.amount) &&
   value.amount >= 0 &&
   typeof value.note === 'string' &&
-  typeof value.createdAt === 'string'
+  typeof value.createdAt === 'string' &&
+  (value.kind === undefined || value.kind === 'payment')
 
 const hasUniqueIds = (items: { id: string }[]) =>
   new Set(items.map((item) => item.id)).size === items.length

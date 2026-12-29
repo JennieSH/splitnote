@@ -37,6 +37,15 @@ describe('calculateBalances', () => {
     })
   })
 
+  it('settles a debt once a payment is recorded the other way round', () => {
+    const balances = calculateBalances(createPeople('a', 'b'), [
+      { ...createEntry('a', 'b', 33.34), kind: 'payment' },
+      createEntry('b', 'a', 33.34),
+    ])
+    expect([...balances.values()]).toEqual([0, 0])
+    expect(calculateSettlements(balances)).toEqual([])
+  })
+
   it('adds decimal amounts without rounding errors', () => {
     const balances = calculateBalances(createPeople('a', 'b'), [
       createEntry('b', 'a', 0.1),

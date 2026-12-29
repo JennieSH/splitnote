@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Entry } from './backup'
-import { parseEditedAmount, replaceSide, updateEntry } from './edit'
+import { parseEditedAmount, replaceSide, splitEntry, updateEntry } from './edit'
 
 describe('parseEditedAmount', () => {
   it('accepts whole amounts and up to two decimals', () => {
@@ -58,5 +58,36 @@ describe('updateEntry', () => {
       entry('3'),
     ])
     expect(entries[1]).toEqual(entry('2'))
+  })
+})
+
+describe('splitEntry', () => {
+  const entry = (id: string): Entry => ({
+    id,
+    fromId: 'a',
+    toId: 'b',
+    amount: 100,
+    note: 'lunch',
+    createdAt: '2026-01-01T00:00:00.000Z',
+  })
+  const changes = { toId: 'b', amount: 100, note: 'dinner' }
+
+  it('replaces the entry in place with one share per person', () => {
+    let count = 0
+    const entries = [entry('1'), entry('2'), entry('3')]
+    const share = (id: string, fromId: string, amount: number) => ({
+      ...entry(id),
+      fromId,
+      amount,
+      note: 'dinner',
+    })
+    expect(
+      splitEntry(entries, '2', changes, ['a', 'b', 'c'], () => `new${count++}`)
+    ).toEqual([
+      entry('1'),
+      share('2', 'a', 33.34),
+      share('new0', 'c', 33.33),
+      entry('3'),
+    ])
   })
 })

@@ -72,3 +72,14 @@ describe('serializeCsv', () => {
     expect(rowFor({ createdAt: 'bad' })).toBe(',Ben,小明,450,火鍋\r\n')
   })
 })
+
+describe('payments in CSV', () => {
+  it('keeps columns that add up and explains the payment in the note', () => {
+    expect(rowFor({ kind: 'payment', note: '' })).toBe(
+      '2026-01-05,Ben,小明,450,小明已付給Ben\r\n'
+    )
+    expect(rowFor({ kind: 'payment', note: '轉帳' })).toBe(
+      '2026-01-05,Ben,小明,450,小明已付給Ben · 轉帳\r\n'
+    )
+  })
+})

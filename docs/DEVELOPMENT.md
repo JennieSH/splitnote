@@ -32,6 +32,7 @@ The app uses React 19, TypeScript and Vite, with no other runtime dependencies.
 | `src/split.ts` | Splitting a total into shares |
 | `src/settle.ts` | Balances and suggested transfers |
 | `src/edit.ts` | Changing a saved entry |
+| `src/describe.ts`, `src/dateGroups.ts` | Entry descriptions and grouping by day |
 | `src/people.ts` | Checking for duplicate names |
 | `src/backup.ts`, `src/csv.ts` | Backup files (JSON) and CSV export |
 | `src/i18n.ts` | All interface text, in English and Traditional Chinese |
@@ -44,6 +45,8 @@ The app uses React 19, TypeScript and Vite, with no other runtime dependencies.
 
 People, entries and preferences are stored in `localStorage` under keys that start with `splitnote:`. There is no server.
 
+A recorded payment is an entry with `kind: 'payment'`. It runs the opposite way to the debt it settles: `fromId` is the person who received the money and `toId` is the person who paid.
+
 ## Offline support
 
 The service worker only runs in production builds, so it never hides changes during development. To try it, run `npm run build` and `npm run preview`.
@@ -52,11 +55,12 @@ Installing the app and using it offline both need HTTPS, except on `localhost`.
 
 ## Tests
 
-`npm test` covers splitting, settlement, editing, duplicate names, backup and CSV logic. There are no automated tests for the interface.
+`npm test` covers splitting, settlement, editing, duplicate names, date grouping, backup and CSV logic. There are no automated tests for the interface.
 
 Not yet tested by hand:
 
 - Installing, working offline and exporting files on a real iPhone or Android phone
+- Bottom sheets on a real phone, including with the on-screen keyboard open
 - Typing with a Chinese input method
 - Opening the exported CSV in Excel
 

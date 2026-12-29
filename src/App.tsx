@@ -9,6 +9,7 @@ import {
   type Person,
 } from './backup'
 import { downloadCsv } from './csv'
+import { BottomNav, type Tab } from './components/BottomNav'
 import { DataMenu } from './components/DataMenu'
 import { Dialog } from './components/Dialog'
 import { EditEntryDialog } from './components/EditEntryDialog'
@@ -16,10 +17,23 @@ import { EntryForm } from './components/EntryForm'
 import { Icon } from './components/Icon'
 import { Ledger } from './components/Ledger'
 import { Logo } from './components/Logo'
+import { MobileLedger } from './components/MobileLedger'
 import { PeopleDialog, PeopleStrip, PeopleSummary } from './components/People'
-import { BalanceList, Settlements } from './components/Summary'
-import { focusAfterUpdate, PEOPLE_HEADING_ID } from './dom'
-import { updateEntry, type EntryChanges } from './edit'
+import { SettingsDialog } from './components/SettingsDialog'
+import {
+  BalanceList,
+  Settlements,
+  type SettlementItem,
+} from './components/Summary'
+import { UndoToast } from './components/UndoToast'
+import { summarizeEntry } from './describe'
+import {
+  focusAfterUpdate,
+  PEOPLE_HEADING_ID,
+  TRANSFERS_HEADING_ID,
+} from './dom'
+import { splitEntry, updateEntry, type EntryChanges } from './edit'
+import { formatMoney } from './format'
 import { MESSAGES, MessagesContext } from './i18n'
 import { findSameName } from './people'
 import { useLanguage, useTheme } from './preferences'
@@ -81,11 +95,17 @@ function App() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [personToRemove, setPersonToRemove] = useState<Person | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
-  // 僅手機版使用的全螢幕視窗
-  const [mobileView, setMobileView] = useState<'form' | 'people' | null>(null)
+  const [paymentToRecord, setPaymentToRecord] = useState<SettlementItem | null>(
+    null
+  )
+  // 僅手機版使用的分頁與視窗
+  const [tab, setTab] = useState<Tab>('settle')
+  const [mobileView, setMobileView] = useState<
+    'form' | 'people' | 'settings' | null
+  >(null)
   const isMobile = useIsMobile()
-  const { language, toggleLanguage } = useLanguage()
-  const { theme, toggleTheme } = useTheme()
+  const { language, chooseLanguage, toggleLanguage } = useLanguage()
+  const { theme, savedTheme, chooseTheme, toggleTheme } = useTheme()
   const t = MESSAGES[language]
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -174,13 +194,26 @@ function App() {
     setEntries((prev) => [...newEntries, ...prev])
     setAmountInput('')
     setNoteInput('')
-    setMobileView(null)
   }
 
   const handleSaveEntry = (id: string, changes: EntryChanges) => {
     setEntries((prev) => updateEntry(prev, id, changes))
-    setEditingId(null)
   }
+
+  /** 反向記一筆，抵銷這兩人之間的欠款 */
+  const handleRecordPayment = ({ fromId, toId, amount }: SettlementItem) =>
+    setEntries((prev) => [
+      {
+        id: createId(),
+        fromId: toId,
+        toId: fromId,
+        amount,
+        note: '',
+        createdAt: new Date().toISOString(),
+        kind: 'payment',
+      },
+      ...prev,
+    ])
 
   const handleRemoveEntry = (id: string) => {
     const index = entries.findIndex((entry) => entry.id === id)
@@ -217,6 +250,8 @@ function App() {
     const input = event.target
     const file = input.files?.[0]
     if (!file) return
+    // 結果顯示在主畫面上，先離開設定頁
+    setMobileView(null)
     try {
       const data = parseBackup(await file.text())
       setImportState({ status: 'confirm', fileName: file.name, data })
@@ -245,8 +280,15 @@ function App() {
   }
 
   const handleExport = () => downloadBackup({ people, entries })
+  const handleExportCsv = () => downloadCsv({ people, entries }, t)
+  const handleImport = () => fileInputRef.current?.click()
 
-  const entryForm = (
+  const changeTab = (next: Tab) => {
+    setTab(next)
+    window.scrollTo(0, 0)
+  }
+
+  const renderEntryForm = (onAdded?: () => void) => (
     <EntryForm
       amountFirst={isMobile}
       people={people}
@@ -273,18 +315,10 @@ function App() {
       onTogglePayee={(id) => setToId((prev) => (prev === id ? '' : id))}
       onAmountChange={setAmountInput}
       onNoteChange={setNoteInput}
-      onSubmit={handleAddEntry}
-    />
-  )
-
-  const ledger = (
-    <Ledger
-      entries={entries}
-      peopleById={peopleById}
-      removedEntry={removed?.entry ?? null}
-      onEdit={setEditingId}
-      onRemove={handleRemoveEntry}
-      onUndo={handleUndoRemove}
+      onSubmit={() => {
+        handleAddEntry()
+        onAdded?.()
+      }}
     />
   )
 
@@ -338,32 +372,46 @@ function App() {
             <span className="app-name">{t.appName}</span>
           </h1>
           <div className="header-actions">
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={theme === 'dark' ? t.switchToLight : t.switchToDark}
-              title={theme === 'dark' ? t.switchToLight : t.switchToDark}
-              onClick={toggleTheme}
-            >
-              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-            </button>
-            <button
-              type="button"
-              className="button quiet"
-              lang={language === 'zh' ? 'en' : 'zh-Hant'}
-              onClick={toggleLanguage}
-            >
-              {language === 'zh' ? 'English' : '中文'}
-            </button>
-            <DataMenu
-              compact={isMobile}
-              canExport={people.length > 0}
-              canExportCsv={entries.length > 0}
-              onExport={handleExport}
-              onExportCsv={() => downloadCsv({ people, entries }, t)}
-              onImport={() => fileInputRef.current?.click()}
-              onReset={() => setResetOpen(true)}
-            />
+            {isMobile ? (
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={t.settings}
+                onClick={() => setMobileView('settings')}
+              >
+                <Icon name="gear" />
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={
+                    theme === 'dark' ? t.switchToLight : t.switchToDark
+                  }
+                  title={theme === 'dark' ? t.switchToLight : t.switchToDark}
+                  onClick={toggleTheme}
+                >
+                  <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+                </button>
+                <button
+                  type="button"
+                  className="button quiet"
+                  lang={language === 'zh' ? 'en' : 'zh-Hant'}
+                  onClick={toggleLanguage}
+                >
+                  {language === 'zh' ? 'English' : '中文'}
+                </button>
+                <DataMenu
+                  canExport={people.length > 0}
+                  canExportCsv={entries.length > 0}
+                  onExport={handleExport}
+                  onExportCsv={handleExportCsv}
+                  onImport={handleImport}
+                  onReset={() => setResetOpen(true)}
+                />
+              </>
+            )}
           </div>
           <input
             ref={fileInputRef}
@@ -396,33 +444,48 @@ function App() {
 
         {isMobile ? (
           <main className="stack">
-            <PeopleSummary
-              people={people}
-              onManage={() => setMobileView('people')}
-            />
-            {(people.length > 0 || entries.length > 0) && (
+            {people.length === 0 || tab === 'settle' ? (
               <>
-                <Settlements {...settlementProps}>
-                  <details className="balance-details">
-                    <summary>
-                      {t.showBalances}
-                      <Icon name="chevron" />
-                    </summary>
-                    {balanceList}
-                  </details>
-                </Settlements>
-                {ledger}
-                <div className="bottom-bar">
-                  <button
-                    type="button"
-                    className="button primary block"
-                    onClick={() => setMobileView('form')}
-                  >
-                    <Icon name="plus" />
-                    {t.newEntry}
-                  </button>
-                </div>
+                <PeopleSummary
+                  people={people}
+                  onManage={() => setMobileView('people')}
+                />
+                {people.length > 0 && (
+                  <>
+                    <Settlements
+                      {...settlementProps}
+                      onMarkPaid={setPaymentToRecord}
+                    />
+                    <section className="card">
+                      <h2 className="section-title">{t.balances}</h2>
+                      {balanceList}
+                    </section>
+                  </>
+                )}
               </>
+            ) : (
+              <MobileLedger
+                entries={entries}
+                people={people}
+                peopleById={peopleById}
+                onEdit={setEditingId}
+              />
+            )}
+            <UndoToast
+              removed={
+                removed && {
+                  id: removed.entry.id,
+                  summary: summarizeEntry(t, peopleById, removed.entry),
+                }
+              }
+              onUndo={handleUndoRemove}
+            />
+            {people.length > 0 && (
+              <BottomNav
+                tab={tab}
+                onChange={changeTab}
+                onAdd={() => setMobileView('form')}
+              />
             )}
           </main>
         ) : (
@@ -434,12 +497,22 @@ function App() {
                   <div className="card-title">
                     <h2>{t.newEntry}</h2>
                   </div>
-                  {entryForm}
+                  {renderEntryForm()}
                 </section>
-                {ledger}
+                <Ledger
+                  entries={entries}
+                  peopleById={peopleById}
+                  removedEntry={removed?.entry ?? null}
+                  onEdit={setEditingId}
+                  onRemove={handleRemoveEntry}
+                  onUndo={handleUndoRemove}
+                />
               </div>
               <div className="stack">
-                <Settlements {...settlementProps} />
+                <Settlements
+                  {...settlementProps}
+                  onMarkPaid={setPaymentToRecord}
+                />
                 <section className="card">
                   <div className="card-title">
                     <h2>{t.balances}</h2>
@@ -453,11 +526,66 @@ function App() {
 
         {isMobile && mobileView === 'form' && (
           <Dialog
-            variant="full"
+            closable
             title={t.newEntry}
             onClose={() => setMobileView(null)}
           >
-            {entryForm}
+            {(close) => renderEntryForm(close)}
+          </Dialog>
+        )}
+
+        {isMobile && mobileView === 'settings' && (
+          <SettingsDialog
+            theme={savedTheme}
+            language={language}
+            canExport={people.length > 0}
+            canExportCsv={entries.length > 0}
+            onThemeChange={chooseTheme}
+            onLanguageChange={chooseLanguage}
+            onExport={handleExport}
+            onExportCsv={handleExportCsv}
+            onImport={handleImport}
+            onReset={() => setResetOpen(true)}
+            onClose={() => setMobileView(null)}
+          />
+        )}
+
+        {paymentToRecord && (
+          <Dialog title={t.paidTitle} onClose={() => setPaymentToRecord(null)}>
+            {(close) => (
+              <>
+                <p>
+                  {t.paidBody(
+                    peopleById.get(paymentToRecord.fromId) ?? t.unknown,
+                    peopleById.get(paymentToRecord.toId) ?? t.unknown,
+                    formatMoney(paymentToRecord.amount)
+                  )}
+                </p>
+                <div className="dialog-actions">
+                  <button
+                    type="button"
+                    className="button ghost"
+                    data-autofocus
+                    onClick={() => close()}
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={() =>
+                      close(() => {
+                        handleRecordPayment(paymentToRecord)
+                        // 原本的按鈕已不存在
+                        focusAfterUpdate(TRANSFERS_HEADING_ID)
+                      })
+                    }
+                  >
+                    {t.confirmPaid}
+                  </button>
+                </div>
+              </>
+            )}
           </Dialog>
         )}
 
@@ -469,75 +597,96 @@ function App() {
           <EditEntryDialog
             entry={entryToEdit}
             people={people}
-            fullScreen={isMobile}
             onSave={(changes) => handleSaveEntry(entryToEdit.id, changes)}
+            onSplit={(changes) =>
+              setEntries((prev) =>
+                splitEntry(
+                  prev,
+                  entryToEdit.id,
+                  changes,
+                  people.map((person) => person.id),
+                  createId
+                )
+              )
+            }
+            onRemove={() => handleRemoveEntry(entryToEdit.id)}
             onClose={() => setEditingId(null)}
           />
         )}
 
         {importState?.status === 'confirm' && (
           <Dialog title={t.importTitle} onClose={() => setImportState(null)}>
-            <p>
-              {t.importBody(
-                importState.fileName,
-                {
-                  people: importState.data.people.length,
-                  entries: importState.data.entries.length,
-                },
-                { people: people.length, entries: entries.length }
-              )}
-            </p>
-            <div className="dialog-actions">
-              <button
-                type="button"
-                className="button ghost"
-                data-autofocus
-                onClick={() => setImportState(null)}
-              >
-                {t.cancel}
-              </button>
-              <button
-                type="button"
-                className="button primary"
-                onClick={() => handleConfirmImport(importState.data)}
-              >
-                {t.confirmImport}
-              </button>
-            </div>
+            {(close) => (
+              <>
+                <p>
+                  {t.importBody(
+                    importState.fileName,
+                    {
+                      people: importState.data.people.length,
+                      entries: importState.data.entries.length,
+                    },
+                    { people: people.length, entries: entries.length }
+                  )}
+                </p>
+                <div className="dialog-actions">
+                  <button
+                    type="button"
+                    className="button ghost"
+                    data-autofocus
+                    onClick={() => close()}
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={() => handleConfirmImport(importState.data)}
+                  >
+                    {t.confirmImport}
+                  </button>
+                </div>
+              </>
+            )}
           </Dialog>
         )}
 
         {resetOpen && (
           <Dialog title={t.clearTitle} onClose={() => setResetOpen(false)}>
-            <p>{t.clearBody(people.length, entries.length)}</p>
-            <div className="dialog-actions">
-              <button
-                type="button"
-                className="button quiet push"
-                disabled={people.length === 0}
-                onClick={handleExport}
-              >
-                {t.exportFirst}
-              </button>
-              <button
-                type="button"
-                className="button ghost"
-                data-autofocus
-                onClick={() => setResetOpen(false)}
-              >
-                {t.cancel}
-              </button>
-              <button
-                type="button"
-                className="button danger"
-                onClick={() => {
-                  setResetOpen(false)
-                  handleReset()
-                }}
-              >
-                {t.clear}
-              </button>
-            </div>
+            {(close) => (
+              <>
+                <p>{t.clearBody(people.length, entries.length)}</p>
+                <div className="dialog-actions">
+                  <button
+                    type="button"
+                    className="button quiet push"
+                    disabled={people.length === 0}
+                    onClick={handleExport}
+                  >
+                    {t.exportFirst}
+                  </button>
+                  <button
+                    type="button"
+                    className="button ghost"
+                    data-autofocus
+                    onClick={() => close()}
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    className="button danger"
+                    onClick={() =>
+                      close(() => {
+                        handleReset()
+                        setMobileView(null)
+                      })
+                    }
+                  >
+                    {t.clear}
+                  </button>
+                </div>
+              </>
+            )}
           </Dialog>
         )}
 
@@ -546,29 +695,34 @@ function App() {
             title={t.removeTitle(personToRemove.name)}
             onClose={() => setPersonToRemove(null)}
           >
-            <p>{t.removeBody(personToRemove.name, removeCount)}</p>
-            <div className="dialog-actions">
-              <button
-                type="button"
-                className="button ghost"
-                data-autofocus
-                onClick={() => setPersonToRemove(null)}
-              >
-                {t.cancel}
-              </button>
-              <button
-                type="button"
-                className="button danger"
-                onClick={() => {
-                  setPersonToRemove(null)
-                  handleRemovePerson(personToRemove.id)
-                  // 原本的移除按鈕已不存在
-                  focusAfterUpdate(PEOPLE_HEADING_ID)
-                }}
-              >
-                {t.remove}
-              </button>
-            </div>
+            {(close) => (
+              <>
+                <p>{t.removeBody(personToRemove.name, removeCount)}</p>
+                <div className="dialog-actions">
+                  <button
+                    type="button"
+                    className="button ghost"
+                    data-autofocus
+                    onClick={() => close()}
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    className="button danger"
+                    onClick={() =>
+                      close(() => {
+                        handleRemovePerson(personToRemove.id)
+                        // 原本的移除按鈕已不存在
+                        focusAfterUpdate(PEOPLE_HEADING_ID)
+                      })
+                    }
+                  >
+                    {t.remove}
+                  </button>
+                </div>
+              </>
+            )}
           </Dialog>
         )}
       </div>

@@ -1,8 +1,10 @@
 import type { Entry } from '../backup'
+import { describeEntry, summarizeEntry } from '../describe'
 import { focusAfterUpdate } from '../dom'
 import { formatDate, formatMoney } from '../format'
 import { useMessages } from '../i18n'
 import { Icon } from './Icon'
+import { UndoToast } from './UndoToast'
 
 const LEDGER_HEADING_ID = 'ledger-heading'
 
@@ -25,10 +27,8 @@ export function Ledger({
   onUndo,
 }: LedgerProps) {
   const t = useMessages()
-  const describe = (entry: Entry) =>
-    `${peopleById.get(entry.fromId) ?? t.unknown} → ${peopleById.get(entry.toId) ?? t.unknown}`
-  const summarize = (entry: Entry) =>
-    `${entry.note || describe(entry)} ${formatMoney(entry.amount)}`
+  const describe = (entry: Entry) => describeEntry(t, peopleById, entry)
+  const summarize = (entry: Entry) => summarizeEntry(t, peopleById, entry)
 
   return (
     <section className="card" aria-labelledby={LEDGER_HEADING_ID}>
@@ -39,22 +39,18 @@ export function Ledger({
         <span>{t.entryCount(entries.length)}</span>
       </div>
       {/* 緊接標題，刪除後按一次 Tab 就能復原 */}
-      <div className="toast-region" role="status">
-        {removedEntry && (
-          <div className="toast" key={removedEntry.id}>
-            <p>{t.deleted(summarize(removedEntry))}</p>
-            <button
-              type="button"
-              onClick={() => {
-                onUndo()
-                focusAfterUpdate(LEDGER_HEADING_ID)
-              }}
-            >
-              {t.undo}
-            </button>
-          </div>
-        )}
-      </div>
+      <UndoToast
+        removed={
+          removedEntry && {
+            id: removedEntry.id,
+            summary: summarize(removedEntry),
+          }
+        }
+        onUndo={() => {
+          onUndo()
+          focusAfterUpdate(LEDGER_HEADING_ID)
+        }}
+      />
       {entries.length === 0 ? (
         <p className="empty">{t.noEntries}</p>
       ) : (

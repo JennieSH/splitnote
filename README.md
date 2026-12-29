@@ -21,28 +21,29 @@ The interface comes in English and Traditional Chinese. The screenshots below sh
 
 | Home: who should pay whom | New entry: tap names to split |
 | :---: | :---: |
-| <img src="docs/screenshots/mobile-home.jpg" width="280" alt="Mobile home screen with suggested transfers above the entries, in Chinese"> | <img src="docs/screenshots/mobile-form.jpg" width="280" alt="Mobile entry form splitting 1,000 between three people, in Chinese"> |
+| <img src="docs/screenshots/mobile-home.jpg" width="280" alt="Mobile home screen with suggested transfers above the balances, in Chinese"> | <img src="docs/screenshots/mobile-form.jpg" width="280" alt="Mobile entry form splitting 1,000 between three people, in Chinese"> |
 
 ![Desktop view in dark mode, in Chinese](docs/screenshots/desktop-dark.jpg)
 
 ## Getting started
 
 1. Open the [app](https://jenniesh.github.io/splitnote/) and add everyone's name.
-2. Record an entry. On a phone, tap **New entry** first. Under **Split between**, pick everyone who shares the cost. Under **Owed to**, pick who paid. Enter the **Total**, then choose **Add entry**.
+2. Record an entry. On a phone, tap the **+** button first. Under **Split between**, pick everyone who shares the cost. Under **Owed to**, pick who paid. Enter the **Total**, then choose **Add entry**.
 3. Check **Suggested transfers** to see who should pay whom.
 
 For example, Alex pays 900 for dinner with Ben and Chloe, and all three share it. Choose **Everyone**, pick Alex under **Owed to**, and enter 900. Ben and Chloe each owe Alex 300, and Alex's own 300 is left out. If Alex paid but didn't eat, leave Alex out of **Split between**, and Ben and Chloe each owe 450.
 
 ## Using SplitNote
 
-- **See each person's balance**: **Balances** shows what each person gets back or owes. On a phone, tap **Show balances**.
-- **Edit an entry**: tap it in **Entries** to change who owes, who it's owed to, the amount or the note.
-- **Delete an entry**: tap the trash icon. You can **Undo** it for about six seconds.
+- **See each person's balance**: **Balances** shows what each person gets back or owes. On a phone, it's under **Settle up**.
+- **Record a payment**: once the money has been sent, choose **Mark as paid** next to the suggested transfer. The payment is added to your entries and the balances update.
+- **Edit an entry**: tap it in **Entries** to change who owes, who it's owed to, the amount or the note. Choose **Everyone** to split that entry evenly between everyone instead.
+- **Delete an entry**: click the trash icon. On a phone, tap the entry, then **Delete**. You can **Undo** it for about six seconds.
 - **Remove a person**: tap their name at the top of the page. On a phone, tap **Manage**, then the trash icon. This also deletes their entries, so the app asks first.
-- **Back up or move your data**: open the **Data** menu (the ☰ icon on a phone) and choose **Export backup**. On the other device, choose **Import backup**.
-- **Open entries in a spreadsheet**: choose **Export CSV** in the same menu. The file is meant for Excel, Numbers or Google Sheets, and can't be imported back.
-- **Start over**: **Clear all data** in the same menu deletes everything. The app asks first and offers to export a backup.
-- **Change language or theme**: both follow your browser and system at first. Use the buttons at the top to switch.
+- **Back up or move your data**: open the **Data** menu (**Settings**, the gear icon, on a phone) and choose **Export backup**. On the other device, choose **Import backup**.
+- **Open entries in a spreadsheet**: choose **Export CSV** in the same place. The file is meant for Excel, Numbers or Google Sheets, and can't be imported back.
+- **Start over**: **Clear all data** in the same place deletes everything. The app asks first and offers to export a backup.
+- **Change language or theme**: both follow your browser and system at first. Use the buttons at the top to switch, or **Settings** on a phone.
 
 ### Install it as an app
 
