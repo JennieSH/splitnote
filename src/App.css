@@ -14,8 +14,17 @@
 }
 
 .app-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.6rem;
   white-space: nowrap;
+}
+
+.logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 
 .header-actions {
@@ -704,6 +713,11 @@ input::placeholder {
     font-size: 1.35rem;
   }
 
+  .logo {
+    width: 28px;
+    height: 28px;
+  }
+
   .stack {
     gap: 1rem;
   }
@@ -718,6 +732,17 @@ input::placeholder {
 
   :root:has(.dialog[open]) {
     overflow: hidden;
+  }
+}
+
+/* 放不下名稱時只留 logo，名稱仍保留給報讀軟體 */
+@media (max-width: 359.98px) {
+  .app-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

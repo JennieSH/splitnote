@@ -15,6 +15,7 @@ import { EditEntryDialog } from './components/EditEntryDialog'
 import { EntryForm } from './components/EntryForm'
 import { Icon } from './components/Icon'
 import { Ledger } from './components/Ledger'
+import { Logo } from './components/Logo'
 import { PeopleDialog, PeopleStrip, PeopleSummary } from './components/People'
 import { BalanceList, Settlements } from './components/Summary'
 import { focusAfterUpdate, PEOPLE_HEADING_ID } from './dom'
@@ -332,7 +333,10 @@ function App() {
     <MessagesContext value={t}>
       <div className="app">
         <header className="app-header">
-          <h1>{t.appName}</h1>
+          <h1>
+            <Logo />
+            <span className="app-name">{t.appName}</span>
+          </h1>
           <div className="header-actions">
             <button
               type="button"
