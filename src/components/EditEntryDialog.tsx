@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { getAvatarColors } from '../avatarColors'
 import type { Entry, Person } from '../backup'
 import { blockImeSubmit } from '../dom'
 import { parseEditedAmount, replaceSide, type EntryChanges } from '../edit'
 import { useMessages } from '../i18n'
 import { useIsMobile } from '../useIsMobile'
+import { Avatar } from './Avatar'
 import { Dialog } from './Dialog'
 import { PersonChips } from './PersonChips'
 import { SplitLine } from './SplitLine'
@@ -50,33 +52,17 @@ export function EditEntryDialog({
     amountInput !== String(entry.amount) ||
     noteInput !== entry.note
 
-  const sideFields = [
-    <PersonChips
-      key="from"
-      label={isPayment ? t.paidTo : t.payer}
-      people={people}
-      disabled={isPayment}
-      selectedIds={splitAll ? peopleIds : [sides.fromId]}
-      everyone={
-        isPayment
-          ? undefined
-          : { label: t.everyone, onToggle: () => setSplitAll(!splitAll) }
-      }
-      onToggle={(id) => {
-        // 平分時點某個人，代表改回只有這個人要給
-        setSplitAll(false)
-        setSides(replaceSide(sides, 'fromId', id))
-      }}
-    />,
-    <PersonChips
-      key="to"
-      label={isPayment ? t.paidBy : splitAll ? t.payeeWhoPaid : t.payee}
-      people={people}
-      disabled={isPayment}
-      selectedIds={[sides.toId]}
-      onToggle={(id) => setSides(replaceSide(sides, 'toId', id))}
-    />,
-  ]
+  const colors = getAvatarColors(people)
+  /** 外觀與選項相同，但只顯示、不能點 */
+  const renderPerson = (id: string) => {
+    const name = people.find((person) => person.id === id)?.name ?? t.unknown
+    return (
+      <span className="chip static">
+        <Avatar name={name} color={colors.get(id)} />
+        <span className="name">{name}</span>
+      </span>
+    )
+  }
 
   return (
     <Dialog
@@ -105,8 +91,44 @@ export function EditEntryDialog({
               close()
             }}
           >
-            {isPayment && <p className="hint">{t.editPaymentHint}</p>}
-            {isPayment ? [...sideFields].reverse() : sideFields}
+            {isPayment ? (
+              <>
+                <dl className="payment-people">
+                  <div>
+                    <dt className="field-label">{t.paidBy}</dt>
+                    <dd>{renderPerson(entry.toId)}</dd>
+                  </div>
+                  <div>
+                    <dt className="field-label">{t.paidTo}</dt>
+                    <dd>{renderPerson(entry.fromId)}</dd>
+                  </div>
+                </dl>
+                <p className="hint">{t.editPaymentHint}</p>
+              </>
+            ) : (
+              <>
+                <PersonChips
+                  label={t.payer}
+                  people={people}
+                  selectedIds={splitAll ? peopleIds : [sides.fromId]}
+                  everyone={{
+                    label: t.everyone,
+                    onToggle: () => setSplitAll(!splitAll),
+                  }}
+                  onToggle={(id) => {
+                    // 平分時點某個人，代表改回只有這個人要給
+                    setSplitAll(false)
+                    setSides(replaceSide(sides, 'fromId', id))
+                  }}
+                />
+                <PersonChips
+                  label={splitAll ? t.payeeWhoPaid : t.payee}
+                  people={people}
+                  selectedIds={[sides.toId]}
+                  onToggle={(id) => setSides(replaceSide(sides, 'toId', id))}
+                />
+              </>
+            )}
             <div className="field-pair">
               <label className="field">
                 <span className="field-label">

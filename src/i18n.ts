@@ -34,7 +34,7 @@ const zh = {
     `${from}付給${to} ${amount}。記下後會出現在帳務裡，之後可以改金額、備註或刪除。`,
   confirmPaid: '記為已付',
   editPaymentTitle: '編輯付款紀錄',
-  editPaymentHint: '付款人和收款人不能修改；記錯人時，請刪除這筆再重新標記。',
+  editPaymentHint: '記錯人時，請刪除這筆再重新標記。',
   paidBy: '付款人',
   paidTo: '收款人',
 
@@ -190,7 +190,7 @@ const en: Messages = {
   confirmPaid: 'Record payment',
   editPaymentTitle: 'Edit payment',
   editPaymentHint:
-    'Who paid and who was paid can’t be changed. If they’re wrong, delete this payment and record it again.',
+    'If the people are wrong, delete this payment and record it again.',
   paidBy: 'Paid by',
   paidTo: 'Paid to',
 

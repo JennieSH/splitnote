@@ -422,7 +422,7 @@ input::placeholder {
   border-color: var(--chip-border);
 }
 
-.chip:where(:not(:disabled)):hover {
+.chip:hover {
   background: var(--surface-muted);
 }
 
@@ -432,7 +432,7 @@ input::placeholder {
   color: var(--on-accent);
 }
 
-.chip[aria-pressed='true']:where(:not(:disabled)):hover {
+.chip[aria-pressed='true']:hover {
   background: var(--accent-dark);
 }
 
@@ -587,12 +587,18 @@ input::placeholder {
   margin-top: 0.5rem;
 }
 
-.chip:disabled {
-  cursor: not-allowed;
+.payment-people {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
 }
 
-.chip:disabled[aria-pressed='false'] {
-  opacity: 0.4;
+.payment-people dd {
+  margin: 0.4rem 0 0;
+}
+
+.chip.static:hover {
+  background: var(--surface);
 }
 
 /* 對話框 */
@@ -1038,7 +1044,7 @@ input::placeholder {
   }
 
   .button:active:not(:disabled),
-  .chip:active:not(:disabled),
+  .chip:active:not(.static),
   .nav-add:active,
   .nav-tab:active,
   .icon-button:active {
