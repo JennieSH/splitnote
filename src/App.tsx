@@ -12,7 +12,6 @@ import { downloadCsv } from './csv'
 import { DataMenu } from './components/DataMenu'
 import { Dialog } from './components/Dialog'
 import { EditEntryDialog } from './components/EditEntryDialog'
-import { EditPersonDialog } from './components/EditPersonDialog'
 import { EntryForm } from './components/EntryForm'
 import { Icon } from './components/Icon'
 import { Ledger } from './components/Ledger'
@@ -79,7 +78,6 @@ function App() {
   const [importState, setImportState] = useState<ImportState | null>(null)
   const [removed, setRemoved] = useState<RemovedEntry | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [personToEdit, setPersonToEdit] = useState<Person | null>(null)
   const [personToRemove, setPersonToRemove] = useState<Person | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
   // 僅手機版使用的全螢幕視窗
@@ -144,13 +142,6 @@ function App() {
     }
     setPeople((prev) => [...prev, { id: createId(), name: trimmed }])
     setNameInput('')
-  }
-
-  const handleRenamePerson = (id: string, name: string) => {
-    setPeople((prev) =>
-      prev.map((person) => (person.id === id ? { ...person, name } : person))
-    )
-    setPersonToEdit(null)
   }
 
   const handleRemovePerson = (id: string) => {
@@ -325,7 +316,7 @@ function App() {
       setNameSubmitted(false)
     },
     onAdd: handleAddPerson,
-    onEdit: setPersonToEdit,
+    onRemove: setPersonToRemove,
   }
 
   const entryToEdit = entries.find((entry) => entry.id === editingId)
@@ -467,24 +458,7 @@ function App() {
         )}
 
         {isMobile && mobileView === 'people' && (
-          <PeopleDialog
-            {...peopleProps}
-            onRemove={setPersonToRemove}
-            onClose={() => setMobileView(null)}
-          />
-        )}
-
-        {personToEdit && (
-          <EditPersonDialog
-            person={personToEdit}
-            people={people}
-            onSave={(name) => handleRenamePerson(personToEdit.id, name)}
-            onRemove={() => {
-              setPersonToEdit(null)
-              setPersonToRemove(personToEdit)
-            }}
-            onClose={() => setPersonToEdit(null)}
-          />
+          <PeopleDialog {...peopleProps} onClose={() => setMobileView(null)} />
         )}
 
         {entryToEdit && (

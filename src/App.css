@@ -248,8 +248,7 @@ input::placeholder {
   color: var(--disabled-text);
 }
 
-.danger-text,
-.button.danger-text {
+.menu-list .danger-text {
   color: var(--danger-text);
 }
 
@@ -292,8 +291,7 @@ input::placeholder {
 }
 
 .person-chip,
-.chip,
-.add-chip {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -310,39 +308,21 @@ input::placeholder {
   background: var(--accent-soft);
 }
 
-.add-chip {
-  padding-left: 0.8rem;
-  border: 1px dashed var(--chip-border);
-  background: transparent;
-  color: var(--accent);
-}
-
-.add-chip:hover {
-  background: var(--accent-soft);
-}
-
-.add-person-inline {
-  display: flex;
-  flex: 1 0 100%;
-  align-items: flex-start;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.add-person-inline .add-person {
-  flex: 0 1 20rem;
-}
-
-.add-person-inline .button {
-  min-height: 44px;
-}
-
 .add-person {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.people-strip .add-person {
+  flex: 0 0 min(100%, 20rem);
+}
+
+.people-strip .people-chips,
+.people-strip .hint {
+  flex: 1 0 100%;
 }
 
 .add-person input {
@@ -353,10 +333,6 @@ input::placeholder {
   flex: 1 0 100%;
   min-width: 0;
   width: 0;
-}
-
-.field-error,
-.error-text {
   color: var(--danger-text);
   font-size: 0.9rem;
   overflow-wrap: anywhere;
