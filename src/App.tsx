@@ -8,6 +8,8 @@ import {
   type Entry,
   type Person,
 } from './backup'
+import { useBackupReminder } from './backupReminder'
+import { BackupReminder } from './components/BackupReminder'
 import { downloadCsv } from './csv'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { DataMenu } from './components/DataMenu'
@@ -106,6 +108,13 @@ function App() {
   const isMobile = useIsMobile()
   const { language, chooseLanguage, toggleLanguage } = useLanguage()
   const { theme, savedTheme, chooseTheme, toggleTheme } = useTheme()
+  const {
+    showReminder,
+    hasBackup,
+    markBackedUp,
+    dismissReminder,
+    resetReminder,
+  } = useBackupReminder(entries)
   const t = MESSAGES[language]
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -244,6 +253,7 @@ function App() {
     setToId('')
     setImportState(null)
     setRemoved(null)
+    resetReminder()
   }
 
   const handleSelectFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -269,6 +279,8 @@ function App() {
   const handleConfirmImport = (data: BackupData) => {
     setPeople(data.people)
     setEntries(data.entries)
+    // 內容與備份檔相同，等於剛備份過
+    markBackedUp()
     setFromIds([])
     setToId('')
     setRemoved(null)
@@ -279,7 +291,10 @@ function App() {
     })
   }
 
-  const handleExport = () => downloadBackup({ people, entries })
+  const handleExport = () => {
+    downloadBackup({ people, entries })
+    markBackedUp()
+  }
   const handleExportCsv = () => downloadCsv({ people, entries }, t)
   const handleImport = () => fileInputRef.current?.click()
 
@@ -287,6 +302,21 @@ function App() {
     setTab(next)
     window.scrollTo(0, 0)
   }
+
+  const backupReminder = showReminder && (
+    <BackupReminder
+      hasBackup={hasBackup}
+      onExport={() => {
+        handleExport()
+        // 提醒會消失，原本的按鈕已不存在
+        focusAfterUpdate(TRANSFERS_HEADING_ID)
+      }}
+      onDismiss={() => {
+        dismissReminder()
+        focusAfterUpdate(TRANSFERS_HEADING_ID)
+      }}
+    />
+  )
 
   const renderEntryForm = (onAdded?: () => void) => (
     <EntryForm
@@ -446,6 +476,7 @@ function App() {
           <main className="stack">
             {people.length === 0 || tab === 'settle' ? (
               <>
+                {backupReminder}
                 <PeopleSummary
                   people={people}
                   onManage={() => setMobileView('people')}
@@ -490,6 +521,7 @@ function App() {
           </main>
         ) : (
           <main className="stack">
+            {backupReminder}
             <PeopleStrip {...peopleProps} />
             <div className="columns">
               <div className="stack">

@@ -46,6 +46,8 @@ const zh = {
 
   data: '資料管理',
   exportData: '匯出備份',
+  backupOverdue: '超過 30 天沒備份了。帳務只存在這個裝置，建議匯出一份。',
+  backupMissing: '你還沒備份過。帳務只存在這個裝置，建議匯出一份。',
   importData: '匯入備份',
   exportCsv: '匯出 CSV',
   csvHeaders: ['日期', '誰要給', '給誰', '金額', '備註'],
@@ -202,6 +204,10 @@ const en: Messages = {
 
   data: 'Data',
   exportData: 'Export backup',
+  backupOverdue:
+    'It’s been over 30 days since your last backup. Your entries are only on this device, so it’s a good idea to export a copy.',
+  backupMissing:
+    'You haven’t made a backup yet. Your entries are only on this device, so it’s a good idea to export a copy.',
   importData: 'Import backup',
   exportCsv: 'Export CSV',
   csvHeaders: ['Date', 'Who owes', 'Owed to', 'Amount', 'Note'],

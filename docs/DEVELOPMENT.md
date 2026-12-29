@@ -35,6 +35,7 @@ The app uses React 19, TypeScript and Vite, with no other runtime dependencies.
 | `src/describe.ts`, `src/dateGroups.ts` | Entry descriptions and grouping by day |
 | `src/people.ts` | Checking for duplicate names |
 | `src/backup.ts`, `src/csv.ts` | Backup files (JSON) and CSV export |
+| `src/backupReminder.ts` | When to remind people to back up |
 | `src/i18n.ts` | All interface text, in English and Traditional Chinese |
 | `src/preferences.ts` | Language and theme |
 | `src/sw.js` | Offline support |
@@ -43,7 +44,7 @@ The app uses React 19, TypeScript and Vite, with no other runtime dependencies.
 
 ## Data
 
-People, entries and preferences are stored in `localStorage` under keys that start with `splitnote:`. There is no server.
+People, entries, preferences and the time of the last backup are stored in `localStorage` under keys that start with `splitnote:`. There is no server.
 
 A recorded payment is an entry with `kind: 'payment'`. It runs the opposite way to the debt it settles: `fromId` is the person who received the money and `toId` is the person who paid.
 
@@ -55,7 +56,7 @@ Installing the app and using it offline both need HTTPS, except on `localhost`.
 
 ## Tests
 
-`npm test` covers splitting, settlement, editing, duplicate names, date grouping, backup and CSV logic. There are no automated tests for the interface.
+`npm test` covers splitting, settlement, editing, duplicate names, date grouping, backup, backup reminders and CSV logic. There are no automated tests for the interface.
 
 Not yet tested by hand:
 
