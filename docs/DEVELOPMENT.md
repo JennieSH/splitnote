@@ -32,6 +32,7 @@ The app uses React 19, TypeScript and Vite, with no other runtime dependencies.
 | `src/split.ts` | Splitting a total into shares |
 | `src/settle.ts` | Balances and suggested transfers |
 | `src/edit.ts` | Changing a saved entry |
+| `src/people.ts` | Checking for duplicate names |
 | `src/backup.ts`, `src/csv.ts` | Backup files (JSON) and CSV export |
 | `src/i18n.ts` | All interface text, in English and Traditional Chinese |
 | `src/preferences.ts` | Language and theme |
@@ -51,7 +52,7 @@ Installing the app and using it offline both need HTTPS, except on `localhost`.
 
 ## Tests
 
-`npm test` covers splitting, settlement, editing, backup and CSV logic. There are no automated tests for the interface.
+`npm test` covers splitting, settlement, editing, duplicate names, backup and CSV logic. There are no automated tests for the interface.
 
 Not yet tested by hand:
 

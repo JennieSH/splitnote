@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { getAvatarColors } from '../avatarColors'
 import type { Person } from '../backup'
 import {
@@ -17,22 +17,26 @@ const MAX_AVATARS = 6
 
 type AddPersonProps = {
   name: string
+  /** 已存在的同名人員；有值時顯示提示 */
+  takenName?: string
   onNameChange: (name: string) => void
   onAdd: () => void
 }
 
 type PeopleProps = AddPersonProps & {
   people: Person[]
-  onRemove: (person: Person) => void
+  onEdit: (person: Person) => void
 }
 
 function AddPersonForm({
   name,
+  takenName,
   onNameChange,
   onAdd,
   focusOn,
 }: AddPersonProps & { focusOn?: 'mount' | 'dialog' }) {
   const t = useMessages()
+  const errorId = useId()
   return (
     <form
       className="add-person"
@@ -46,6 +50,8 @@ function AddPersonForm({
         type="text"
         placeholder={t.personName}
         aria-label={t.personName}
+        aria-invalid={takenName !== undefined}
+        aria-describedby={takenName !== undefined ? errorId : undefined}
         autoComplete="off"
         autoFocus={focusOn === 'mount'}
         data-autofocus={focusOn === 'dialog' || undefined}
@@ -55,19 +61,21 @@ function AddPersonForm({
       <button type="submit" className="button primary">
         {t.add}
       </button>
+      {takenName !== undefined && (
+        <p className="field-error" id={errorId} role="alert">
+          {t.nameTaken(takenName)}
+        </p>
+      )}
     </form>
   )
 }
 
-/** 桌面版：橫向人員列 */
-export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
+/** 桌面版：橫向人員列；新增時輸入框固定在名單上方，不隨人數移動 */
+export function PeopleStrip({ people, onEdit, ...addProps }: PeopleProps) {
   const t = useMessages()
   const [adding, setAdding] = useState(false)
-  const [editing, setEditing] = useState(false)
   const isEmpty = people.length === 0
   const colors = getAvatarColors(people)
-
-  if (isEmpty && editing) setEditing(false)
 
   const closeAdding = () => {
     setAdding(false)
@@ -80,29 +88,7 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
       <h2 id={PEOPLE_HEADING_ID} className="visually-hidden" tabIndex={-1}>
         {t.people}
       </h2>
-      {!isEmpty && (
-        <ul className="people-chips">
-          {people.map((person) => (
-            <li key={person.id} className="person-chip">
-              <Avatar name={person.name} color={colors.get(person.id)} />
-              <span className="name" title={person.name}>
-                {person.name}
-              </span>
-              {editing && (
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={t.removePerson(person.name)}
-                  onClick={() => onRemove(person)}
-                >
-                  <Icon name="close" />
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {adding || isEmpty ? (
+      {(adding || isEmpty) && (
         <div
           className="add-person-inline"
           onKeyDown={(event) => {
@@ -130,7 +116,27 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
             </button>
           )}
         </div>
-      ) : (
+      )}
+      {!isEmpty && (
+        <ul className="people-chips">
+          {people.map((person) => (
+            <li key={person.id}>
+              <button
+                type="button"
+                className="person-chip"
+                aria-label={t.editPerson(person.name)}
+                title={person.name}
+                onClick={() => onEdit(person)}
+              >
+                <Avatar name={person.name} color={colors.get(person.id)} />
+                <span className="name">{person.name}</span>
+                <Icon name="pencil" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!adding && !isEmpty && (
         <button
           type="button"
           id={ADD_BUTTON_ID}
@@ -139,16 +145,6 @@ export function PeopleStrip({ people, onRemove, ...addProps }: PeopleProps) {
         >
           <Icon name="plus" />
           {t.addPerson}
-        </button>
-      )}
-      {!isEmpty && (
-        <button
-          type="button"
-          className="button quiet"
-          aria-pressed={editing}
-          onClick={() => setEditing((prev) => !prev)}
-        >
-          {t.editPeople}
         </button>
       )}
       {isEmpty && <p className="hint">{t.intro}</p>}
@@ -204,10 +200,14 @@ export function PeopleSummary({
 /** 手機版：人員管理 */
 export function PeopleDialog({
   people,
+  onEdit,
   onRemove,
   onClose,
   ...addProps
-}: PeopleProps & { onClose: () => void }) {
+}: PeopleProps & {
+  onRemove: (person: Person) => void
+  onClose: () => void
+}) {
   const t = useMessages()
   const colors = getAvatarColors(people)
   return (
@@ -227,8 +227,17 @@ export function PeopleDialog({
         <ul className="rows">
           {people.map((person) => (
             <li key={person.id} className="row">
-              <Avatar name={person.name} color={colors.get(person.id)} />
-              <span className="row-main">{person.name}</span>
+              <button
+                type="button"
+                className="entry-button"
+                aria-label={t.editPerson(person.name)}
+                onClick={() => onEdit(person)}
+              >
+                <Avatar name={person.name} color={colors.get(person.id)} />
+                <span className="row-main">
+                  {person.name} <Icon name="pencil" />
+                </span>
+              </button>
               <button
                 type="button"
                 className="icon-button"

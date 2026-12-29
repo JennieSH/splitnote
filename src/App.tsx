@@ -12,6 +12,7 @@ import { downloadCsv } from './csv'
 import { DataMenu } from './components/DataMenu'
 import { Dialog } from './components/Dialog'
 import { EditEntryDialog } from './components/EditEntryDialog'
+import { EditPersonDialog } from './components/EditPersonDialog'
 import { EntryForm } from './components/EntryForm'
 import { Icon } from './components/Icon'
 import { Ledger } from './components/Ledger'
@@ -20,6 +21,7 @@ import { BalanceList, Settlements } from './components/Summary'
 import { focusAfterUpdate, PEOPLE_HEADING_ID } from './dom'
 import { updateEntry, type EntryChanges } from './edit'
 import { MESSAGES, MessagesContext } from './i18n'
+import { findSameName } from './people'
 import { useLanguage, useTheme } from './preferences'
 import { calculateBalances, calculateSettlements, fromCents } from './settle'
 import { splitAmount } from './split'
@@ -68,6 +70,8 @@ function App() {
   })
 
   const [nameInput, setNameInput] = useState('')
+  // 按下新增後才提示同名，避免打字途中閃現
+  const [nameSubmitted, setNameSubmitted] = useState(false)
   const [fromIds, setFromIds] = useState<string[]>([])
   const [toId, setToId] = useState('')
   const [amountInput, setAmountInput] = useState('')
@@ -75,6 +79,7 @@ function App() {
   const [importState, setImportState] = useState<ImportState | null>(null)
   const [removed, setRemoved] = useState<RemovedEntry | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [personToEdit, setPersonToEdit] = useState<Person | null>(null)
   const [personToRemove, setPersonToRemove] = useState<Person | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
   // 僅手機版使用的全螢幕視窗
@@ -133,8 +138,19 @@ function App() {
   const handleAddPerson = () => {
     const trimmed = nameInput.trim()
     if (!trimmed) return
+    if (findSameName(people, trimmed)) {
+      setNameSubmitted(true)
+      return
+    }
     setPeople((prev) => [...prev, { id: createId(), name: trimmed }])
     setNameInput('')
+  }
+
+  const handleRenamePerson = (id: string, name: string) => {
+    setPeople((prev) =>
+      prev.map((person) => (person.id === id ? { ...person, name } : person))
+    )
+    setPersonToEdit(null)
   }
 
   const handleRemovePerson = (id: string) => {
@@ -291,9 +307,15 @@ function App() {
   const peopleProps = {
     people,
     name: nameInput,
-    onNameChange: setNameInput,
+    takenName: nameSubmitted
+      ? findSameName(people, nameInput)?.name
+      : undefined,
+    onNameChange: (name: string) => {
+      setNameInput(name)
+      setNameSubmitted(false)
+    },
     onAdd: handleAddPerson,
-    onRemove: setPersonToRemove,
+    onEdit: setPersonToEdit,
   }
 
   const entryToEdit = entries.find((entry) => entry.id === editingId)
@@ -435,7 +457,24 @@ function App() {
         )}
 
         {isMobile && mobileView === 'people' && (
-          <PeopleDialog {...peopleProps} onClose={() => setMobileView(null)} />
+          <PeopleDialog
+            {...peopleProps}
+            onRemove={setPersonToRemove}
+            onClose={() => setMobileView(null)}
+          />
+        )}
+
+        {personToEdit && (
+          <EditPersonDialog
+            person={personToEdit}
+            people={people}
+            onSave={(name) => handleRenamePerson(personToEdit.id, name)}
+            onRemove={() => {
+              setPersonToEdit(null)
+              setPersonToRemove(personToEdit)
+            }}
+            onClose={() => setPersonToEdit(null)}
+          />
         )}
 
         {entryToEdit && (

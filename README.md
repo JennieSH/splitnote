@@ -38,7 +38,7 @@ For example, Alex pays 1,350 for a hot pot dinner for three friends. Mark the th
 - **See each person's balance**: **Balances** shows what each person gets back or owes. On a phone, tap **Show balances**.
 - **Edit an entry**: tap it in **Entries** to change who owes, who it's owed to, the amount or the note.
 - **Delete an entry**: tap the trash icon. You can **Undo** it for about six seconds.
-- **Remove a person**: use **Edit people**, or **Manage** on a phone. This also deletes that person's entries, so the app asks first.
+- **Rename or remove a person**: tap their name at the top of the page. On a phone, tap **Manage** first. Removing someone also deletes their entries, so the app asks first.
 - **Back up or move your data**: open the **Data** menu (the ☰ icon on a phone) and choose **Export backup**. On the other device, choose **Import backup**.
 - **Open entries in a spreadsheet**: choose **Export CSV** in the same menu. The file is meant for Excel, Numbers or Google Sheets, and can't be imported back.
 - **Start over**: **Clear all data** in the same menu deletes everything. The app asks first and offers to export a backup.

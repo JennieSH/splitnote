@@ -248,7 +248,8 @@ input::placeholder {
   color: var(--disabled-text);
 }
 
-.menu-list .danger-text {
+.danger-text,
+.button.danger-text {
   color: var(--danger-text);
 }
 
@@ -305,10 +306,8 @@ input::placeholder {
   font-weight: 600;
 }
 
-.person-chip .icon-button {
-  width: 32px;
-  height: 32px;
-  margin-right: -0.55rem;
+.person-chip:hover {
+  background: var(--accent-soft);
 }
 
 .add-chip {
@@ -324,15 +323,43 @@ input::placeholder {
 
 .add-person-inline {
   display: flex;
+  flex: 1 0 100%;
+  align-items: flex-start;
   gap: 0.5rem;
-  max-width: 100%;
+  min-width: 0;
+}
+
+.add-person-inline .add-person {
+  flex: 0 1 20rem;
+}
+
+.add-person-inline .button {
+  min-height: 44px;
 }
 
 .add-person {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.add-person input {
+  flex: 1 1 0;
+}
+
+.field-error {
+  flex: 1 0 100%;
+  min-width: 0;
+  width: 0;
+}
+
+.field-error,
+.error-text {
+  color: var(--danger-text);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .add-person .button {
@@ -483,7 +510,8 @@ input::placeholder {
   display: block;
 }
 
-.entry-main .icon {
+.person-chip .icon,
+.entry-button .icon {
   width: 0.85rem;
   height: 0.85rem;
   color: var(--muted);
@@ -671,12 +699,6 @@ input::placeholder {
 @media (pointer: coarse) {
   .app {
     --control-size: 44px;
-  }
-
-  .person-chip .icon-button {
-    width: 44px;
-    height: 44px;
-    margin-block: -0.3rem;
   }
 }
 
