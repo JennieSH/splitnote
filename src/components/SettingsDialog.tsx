@@ -1,8 +1,9 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import { formatDateTime } from '../dateGroups'
 import { useMessages, type Language } from '../i18n'
+import type { PersistenceStatus } from '../persistence'
 import type { Theme } from '../preferences'
 import { Dialog } from './Dialog'
-import { Icon } from './Icon'
 
 type SegmentsProps<T extends string> = {
   label: string
@@ -44,6 +45,9 @@ type SettingsDialogProps = {
   language: Language
   canExport: boolean
   canExportCsv: boolean
+  /** 毫秒；null 代表沒有備份過 */
+  lastBackup: number | null
+  persistence: PersistenceStatus
   onThemeChange: (theme: Theme | null) => void
   onLanguageChange: (language: Language) => void
   onExport: () => void
@@ -59,6 +63,8 @@ export function SettingsDialog({
   language,
   canExport,
   canExportCsv,
+  lastBackup,
+  persistence,
   onThemeChange,
   onLanguageChange,
   onExport,
@@ -69,6 +75,7 @@ export function SettingsDialog({
 }: SettingsDialogProps) {
   const t = useMessages()
   const backupId = useId()
+  const [sent, setSent] = useState(false)
   return (
     <Dialog variant="full" title={t.settings} onClose={onClose}>
       <Segments
@@ -92,35 +99,81 @@ export function SettingsDialog({
       />
       <section className="settings-group" aria-labelledby={backupId}>
         <h3 id={backupId}>{t.backupSection}</h3>
-        <ul className="card settings-list">
-          <li>
-            <button type="button" disabled={!canExport} onClick={onExport}>
-              {t.exportData}
-              <Icon name="next" />
-            </button>
-          </li>
-          <li>
-            <button type="button" onClick={onImport}>
-              {t.importData}
-              <Icon name="next" />
-            </button>
-          </li>
-          <li>
+        <p className="settings-warning">
+          {t.dataWarning}
+          <strong>{t.dataWarningLoss}</strong>
+        </p>
+        <div className="card settings-card">
+          <div className="settings-item">
+            <h4>{t.backup}</h4>
+            <p className="hint">
+              {t.lastBackup(
+                lastBackup === null
+                  ? t.neverBackedUp
+                  : formatDateTime(t, new Date(lastBackup), new Date())
+              )}
+            </p>
+            <div className="settings-actions">
+              <button
+                type="button"
+                className="button primary"
+                disabled={!canExport}
+                onClick={() => {
+                  onExport()
+                  setSent(true)
+                }}
+              >
+                {t.exportData}
+              </button>
+              <button type="button" className="button ghost" onClick={onImport}>
+                {t.importData}
+              </button>
+            </div>
+            <p className="hint" role="status">
+              {sent && t.checkBackupFile}
+            </p>
+          </div>
+          <div className="settings-item">
+            <div className="settings-head">
+              <h4>{t.persistence}</h4>
+              <span className={`status ${persistence}`}>
+                {t.persistenceStatus[persistence]}
+              </span>
+            </div>
+            <p className="hint">{t.persistenceHint[persistence]}</p>
+          </div>
+          <div className="settings-item settings-row">
+            <div>
+              <h4>{t.exportCsv}</h4>
+              <p className="hint">{t.csvHint}</p>
+            </div>
             <button
               type="button"
+              className="button ghost"
+              aria-label={t.exportCsv}
               disabled={!canExportCsv}
               onClick={onExportCsv}
             >
-              {t.exportCsv}
-              <Icon name="next" />
+              {t.export}
             </button>
-          </li>
-        </ul>
+          </div>
+        </div>
       </section>
-      <div className="card settings-list settings-danger">
-        <button type="button" onClick={onReset}>
-          {t.clearData}
-        </button>
+      <div className="card settings-card">
+        <div className="settings-item settings-row">
+          <div>
+            <h4>{t.clearData}</h4>
+            <p className="hint">{t.clearHint}</p>
+          </div>
+          <button
+            type="button"
+            className="button ghost danger-text"
+            aria-label={t.clearData}
+            onClick={onReset}
+          >
+            {t.clear}
+          </button>
+        </div>
       </div>
     </Dialog>
   )

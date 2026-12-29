@@ -34,3 +34,8 @@ export const formatDay = (t: Messages, date: Date | null, now: Date) => {
     ? day
     : `${date.getFullYear()}/${day}`
 }
+
+export const formatDateTime = (t: Messages, date: Date, now: Date) => {
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  return `${formatDay(t, date, now)} ${date.getHours()}:${minutes}`
+}

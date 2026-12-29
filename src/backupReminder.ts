@@ -54,7 +54,7 @@ export const useBackupReminder = (entries: Entry[]) => {
 
   return {
     showReminder: needsBackupReminder(entries, status, now),
-    hasBackup: status.lastBackup !== null,
+    lastBackup: status.lastBackup,
     markBackedUp: () => {
       const time = Date.now()
       localStorage.setItem(LAST_BACKUP_KEY, new Date(time).toISOString())

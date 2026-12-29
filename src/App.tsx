@@ -38,6 +38,7 @@ import { splitEntry, updateEntry, type EntryChanges } from './edit'
 import { formatMoney } from './format'
 import { MESSAGES, MessagesContext } from './i18n'
 import { findSameName } from './people'
+import { usePersistence } from './persistence'
 import { useLanguage, useTheme } from './preferences'
 import { calculateBalances, calculateSettlements, fromCents } from './settle'
 import { splitAmong } from './split'
@@ -110,11 +111,12 @@ function App() {
   const { theme, savedTheme, chooseTheme, toggleTheme } = useTheme()
   const {
     showReminder,
-    hasBackup,
+    lastBackup,
     markBackedUp,
     dismissReminder,
     resetReminder,
   } = useBackupReminder(entries)
+  const { persistence, requestPersistence } = usePersistence()
   const t = MESSAGES[language]
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -201,6 +203,7 @@ function App() {
       createdAt: new Date().toISOString(),
     }))
     setEntries((prev) => [...newEntries, ...prev])
+    requestPersistence()
     setAmountInput('')
     setNoteInput('')
   }
@@ -281,6 +284,7 @@ function App() {
     setEntries(data.entries)
     // 內容與備份檔相同，等於剛備份過
     markBackedUp()
+    requestPersistence()
     setFromIds([])
     setToId('')
     setRemoved(null)
@@ -305,7 +309,7 @@ function App() {
 
   const backupReminder = showReminder && (
     <BackupReminder
-      hasBackup={hasBackup}
+      hasBackup={lastBackup !== null}
       onExport={() => {
         handleExport()
         // 提醒會消失，原本的按鈕已不存在
@@ -572,6 +576,8 @@ function App() {
             language={language}
             canExport={people.length > 0}
             canExportCsv={entries.length > 0}
+            lastBackup={lastBackup}
+            persistence={persistence}
             onThemeChange={chooseTheme}
             onLanguageChange={chooseLanguage}
             onExport={handleExport}

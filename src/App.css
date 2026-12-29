@@ -894,8 +894,7 @@ input::placeholder {
   text-align: left;
 }
 
-.ledger-row .icon,
-.settings-list .icon {
+.ledger-row .icon {
   width: 1rem;
   height: 1rem;
   color: var(--muted);
@@ -956,32 +955,79 @@ input::placeholder {
   outline-offset: 2px;
 }
 
-.settings-list {
-  padding: 0;
-  overflow: hidden;
+.settings-warning {
+  margin-bottom: 0.75rem;
+  padding: 0 0.25rem;
+  font-size: 0.95rem;
 }
 
-.settings-list li + li {
+.settings-card .settings-item {
+  padding: 1rem 1.1rem;
+}
+
+.settings-item + .settings-item {
   border-top: 1px solid var(--surface-border);
 }
 
-.settings-list button {
+.settings-item h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.settings-row,
+.settings-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
-  min-height: 52px;
-  padding: 0.5rem 1rem;
+  gap: 1rem;
+}
+
+.settings-row .button {
+  flex: none;
+}
+
+/* 並排，放不下時各佔一行 */
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.settings-actions .button {
+  flex: 1 1 8rem;
+  padding-inline: 0.75rem;
+}
+
+.settings-actions + .hint:not(:empty) {
+  margin-top: 0.6rem;
+}
+
+.status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
   font-weight: 600;
-  text-align: left;
 }
 
-.settings-list button:disabled {
-  color: var(--disabled-text);
+.status::before {
+  width: 8px;
+  height: 8px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  content: '';
 }
 
-.settings-danger button {
-  color: var(--danger-text);
+.status.granted {
+  color: var(--positive);
+}
+
+.status.granted::before {
+  background: currentcolor;
 }
 
 @media (min-width: 960px) {
@@ -1035,7 +1081,7 @@ input::placeholder {
     padding: 1.1rem;
   }
 
-  .card.settings-list {
+  .card.settings-card {
     padding: 0;
   }
 
@@ -1062,8 +1108,7 @@ input::placeholder {
     transform: scale(0.95);
   }
 
-  .ledger-row:active,
-  .settings-list button:active:not(:disabled) {
+  .ledger-row:active {
     background: var(--hover);
   }
 

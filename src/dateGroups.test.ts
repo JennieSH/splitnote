@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Entry } from './backup'
-import { formatDay, groupByDate } from './dateGroups'
+import { formatDateTime, formatDay, groupByDate } from './dateGroups'
 import { MESSAGES } from './i18n'
 
 const entry = (id: string, createdAt: string): Entry => ({
@@ -50,6 +50,12 @@ describe('formatDay', () => {
   it('names today and yesterday, across a year boundary', () => {
     expect(format(new Date(2026, 0, 1, 23, 0))).toBe('Today')
     expect(format(new Date(2025, 11, 31, 1, 0))).toBe('Yesterday')
+  })
+
+  it('adds the time', () => {
+    expect(formatDateTime(MESSAGES.en, new Date(2025, 11, 31, 9, 5), now)).toBe(
+      'Yesterday 9:05'
+    )
   })
 
   it('adds the year only when it differs', () => {

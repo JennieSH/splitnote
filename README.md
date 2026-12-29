@@ -40,9 +40,9 @@ For example, Alex pays 900 for dinner with Ben and Chloe, and all three share it
 - **Edit an entry**: tap it in **Entries** to change who owes, who it's owed to, the amount or the note. Choose **Everyone** to split that entry evenly between everyone instead.
 - **Delete an entry**: click the trash icon. On a phone, tap the entry, then **Delete**. You can **Undo** it for about six seconds.
 - **Remove a person**: tap their name at the top of the page. On a phone, tap **Manage**, then the trash icon. This also deletes their entries, so the app asks first.
-- **Back up or move your data**: open the **Data** menu (**Settings**, the gear icon, on a phone) and choose **Export backup**. On the other device, choose **Import backup**. If you haven't backed up for more than 30 days, the home screen reminds you. You can close the reminder; it comes back after 14 days if there's still no new backup.
-- **Open entries in a spreadsheet**: choose **Export CSV** in the same place. The file is meant for Excel, Numbers or Google Sheets, and can't be imported back.
-- **Start over**: **Clear all data** in the same place deletes everything. The app asks first and offers to export a backup.
+- **Back up or move your data**: open the **Data** menu (**Settings**, the gear icon, on a phone) and choose **Back up now**. On the other device, choose **Restore backup**. If you haven't backed up for more than 30 days, the home screen reminds you. You can close the reminder; it comes back after 14 days if there's still no new backup.
+- **Open entries in a spreadsheet**: choose **Export CSV** in the same place. The file is meant for Excel, Numbers or Google Sheets, and can't be used to restore your data.
+- **Start over**: **Clear all data** in the same place deletes everything. The app asks first and offers to make a backup.
 - **Change language or theme**: both follow your browser and system at first. Use the buttons at the top to switch, or **Settings** on a phone.
 
 ### Install it as an app
@@ -55,10 +55,11 @@ SplitNote has only been tested in Chrome on a Mac, including at phone screen siz
 
 ## Good to know
 
-- **Clearing your browser data deletes your entries.** Export a backup of anything you want to keep.
+- **Clearing your browser data deletes your entries.** Back up anything you want to keep.
+- **Your browser may also clear data on its own**, for example when space runs low or you haven't opened the app for a while. SplitNote asks for persistent storage when you add an entry to prevent this, but the browser decides. On a phone, **Settings** shows the status.
 - **Data doesn't sync between devices.** Use a backup file to move it.
-- **Importing a backup replaces your current data.** It doesn't merge the two, and it can't be undone.
-- **On iPhone and iPad, the Home Screen app and Safari store data separately.** If you already have entries in Safari, export a backup there and import it in the app.
+- **Restoring a backup replaces your current data.** It doesn't merge the two, and it can't be undone.
+- **On iPhone and iPad, the Home Screen app and Safari store data separately.** If you already have entries in Safari, make a backup there and restore it in the app.
 
 ## FAQ
 

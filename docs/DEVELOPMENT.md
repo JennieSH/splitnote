@@ -36,6 +36,7 @@ The app uses React 19, TypeScript and Vite, with no other runtime dependencies.
 | `src/people.ts` | Checking for duplicate names |
 | `src/backup.ts`, `src/csv.ts` | Backup files (JSON) and CSV export |
 | `src/backupReminder.ts` | When to remind people to back up |
+| `src/persistence.ts` | Asking the browser not to clear saved data |
 | `src/i18n.ts` | All interface text, in English and Traditional Chinese |
 | `src/preferences.ts` | Language and theme |
 | `src/sw.js` | Offline support |

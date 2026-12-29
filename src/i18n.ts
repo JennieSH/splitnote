@@ -45,25 +45,45 @@ const zh = {
   discard: '放棄',
 
   data: '資料管理',
-  exportData: '匯出備份',
-  backupOverdue: '超過 30 天沒備份了。帳務只存在這個裝置，建議匯出一份。',
-  backupMissing: '你還沒備份過。帳務只存在這個裝置，建議匯出一份。',
-  importData: '匯入備份',
+  dataWarning: '資料只存在這個裝置，',
+  dataWarningLoss: '移除 App、清除瀏覽器資料或換裝置就會消失。',
+  backup: '備份',
+  lastBackup: (when: string) => `上次備份：${when}`,
+  neverBackedUp: '從來沒有',
+  checkBackupFile: '請確認備份檔有存到。',
+  persistence: '持久儲存',
+  persistenceStatus: {
+    granted: '已允許',
+    denied: '未允許',
+    unknown: '無法確認',
+  },
+  persistenceHint: {
+    granted: '系統不會自動清掉資料。',
+    denied: '空間不足或太久沒開時可能清掉資料，請記得備份。',
+    unknown: '這個瀏覽器沒有提供狀態，請記得備份。',
+  },
+  csvHint: '給 Google 試算表或 Excel 用，不能用來還原。',
+  export: '匯出',
+  clearHint: '刪除所有人員和帳務，清除前會再確認。',
+  exportData: '立即備份',
+  backupOverdue: '超過 30 天沒備份了。帳務只存在這個裝置，建議備份一份。',
+  backupMissing: '你還沒備份過。帳務只存在這個裝置，建議備份一份。',
+  importData: '從備份檔還原',
   exportCsv: '匯出 CSV',
   csvHeaders: ['日期', '誰要給', '給誰', '金額', '備註'],
   clearData: '清除所有資料',
   chooseFile: '選擇備份檔',
-  importTitle: '匯入備份？',
+  importTitle: '從備份檔還原？',
   importBody: (
     file: string,
     next: { people: number; entries: number },
     current: { people: number; entries: number }
   ) =>
-    `「${file}」包含 ${next.people} 位人員、${next.entries} 筆帳務。匯入後會取代目前的 ${current.people} 位人員、${current.entries} 筆帳務，且無法復原。`,
-  confirmImport: '確認匯入',
+    `「${file}」包含 ${next.people} 位人員、${next.entries} 筆帳務。還原後會取代目前的 ${current.people} 位人員、${current.entries} 筆帳務，而且無法復原。`,
+  confirmImport: '確認還原',
   imported: (people: number, entries: number) =>
-    `已匯入 ${people} 位人員、${entries} 筆帳務。`,
-  importFailed: (reason: string) => `匯入失敗：${reason}`,
+    `已還原 ${people} 位人員、${entries} 筆帳務。`,
+  importFailed: (reason: string) => `還原失敗：${reason}`,
   importErrors: {
     unreadable: '無法讀取檔案。',
     invalidJson: '檔案不是有效的 JSON 格式。',
@@ -75,7 +95,7 @@ const zh = {
   clearTitle: '清除所有資料？',
   clearBody: (people: number, entries: number) =>
     `會刪除 ${people} 位人員、${entries} 筆帳務，且無法復原。`,
-  exportFirst: '先匯出備份',
+  exportFirst: '先備份',
   clear: '清除',
 
   people: '人員',
@@ -203,23 +223,45 @@ const en: Messages = {
   discard: 'Discard',
 
   data: 'Data',
-  exportData: 'Export backup',
+  dataWarning: 'Your data is only on this device. ',
+  dataWarningLoss:
+    'Removing the app, clearing your browser data or changing devices deletes it.',
+  backup: 'Backup',
+  lastBackup: (when) => `Last backup: ${when}`,
+  neverBackedUp: 'never',
+  checkBackupFile: 'Check that the backup file was saved.',
+  persistence: 'Persistent storage',
+  persistenceStatus: {
+    granted: 'Allowed',
+    denied: 'Not allowed',
+    unknown: 'Unknown',
+  },
+  persistenceHint: {
+    granted: 'The system won’t clear your data on its own.',
+    denied:
+      'Your data may be cleared if space runs low or you don’t open the app for a while, so keep a backup.',
+    unknown: 'This browser doesn’t report the status, so keep a backup.',
+  },
+  csvHint: 'For Google Sheets or Excel. Can’t be used to restore.',
+  export: 'Export',
+  clearHint: 'Deletes everyone and all entries. You’ll be asked to confirm.',
+  exportData: 'Back up now',
   backupOverdue:
-    'It’s been over 30 days since your last backup. Your entries are only on this device, so it’s a good idea to export a copy.',
+    'It’s been over 30 days since your last backup. Your entries are only on this device, so it’s a good idea to back them up.',
   backupMissing:
-    'You haven’t made a backup yet. Your entries are only on this device, so it’s a good idea to export a copy.',
-  importData: 'Import backup',
+    'You haven’t made a backup yet. Your entries are only on this device, so it’s a good idea to back them up.',
+  importData: 'Restore backup',
   exportCsv: 'Export CSV',
   csvHeaders: ['Date', 'Who owes', 'Owed to', 'Amount', 'Note'],
   clearData: 'Clear all data',
   chooseFile: 'Choose a backup file',
-  importTitle: 'Import this backup?',
+  importTitle: 'Restore this backup?',
   importBody: (file, next, current) =>
-    `“${file}” contains ${countPeople(next.people)} and ${countEntries(next.entries)}. Importing replaces your current ${countPeople(current.people)} and ${countEntries(current.entries)}, and can’t be undone.`,
-  confirmImport: 'Import',
+    `“${file}” contains ${countPeople(next.people)} and ${countEntries(next.entries)}. Restoring replaces your current ${countPeople(current.people)} and ${countEntries(current.entries)}, and can’t be undone.`,
+  confirmImport: 'Restore',
   imported: (people, entries) =>
-    `Imported ${countPeople(people)} and ${countEntries(entries)}.`,
-  importFailed: (reason) => `Import failed: ${reason}`,
+    `Restored ${countPeople(people)} and ${countEntries(entries)}.`,
+  importFailed: (reason) => `Restore failed: ${reason}`,
   importErrors: {
     unreadable: 'the file can’t be read.',
     invalidJson: 'the file isn’t valid JSON.',
@@ -231,7 +273,7 @@ const en: Messages = {
   clearTitle: 'Clear all data?',
   clearBody: (people, entries) =>
     `This deletes ${countPeople(people)} and ${countEntries(entries)}, and can’t be undone.`,
-  exportFirst: 'Export first',
+  exportFirst: 'Back up first',
   clear: 'Clear',
 
   people: 'People',
