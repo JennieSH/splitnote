@@ -69,16 +69,18 @@ const zh = {
   noPeople: '還沒有成員，先新增第一位吧。',
 
   newEntry: '記一筆',
-  payers: '誰要給（可複選）',
+  payers: '誰要分攤（可複選）',
+  everyone: '全體平分',
   payee: '給誰',
+  payeeWhoPaid: '給誰（先付錢的人）',
   total: '總金額',
   note: '備註（可選）',
   notePlaceholder: '例如：午餐、車資',
   addEntry: '新增帳務',
   needPeople: '請先新增人員。',
   needAnotherPerson: '請再新增一位人員。',
-  everyonePays: '所有人都已選為付款人，請先取消一位。',
-  missingPayers: '選擇誰要給',
+  missingPayers: '選擇誰要分攤',
+  missingOthers: '再選一位分攤的人',
   missingPayee: '選擇給誰',
   missingAmount: '輸入金額',
   invalidAmount: '將金額改為大於 0 的整數',
@@ -91,6 +93,8 @@ const zh = {
     low: { count: number; share: string }
   ) =>
     `${count} 人分攤：${high.count} 人 ${high.share}、${low.count} 人 ${low.share}`,
+  ownShare: (name: string, share: string, rest: string) =>
+    `${name}自己的 ${share} 不用給，可收回 ${rest}。`,
 
   ledger: '帳務紀錄',
   entryCount: (count: number) => `${count} 筆`,
@@ -189,16 +193,18 @@ const en: Messages = {
   noPeople: 'No one here yet. Add the first person.',
 
   newEntry: 'New entry',
-  payers: 'Who owes (pick one or more)',
+  payers: 'Split between (pick one or more)',
+  everyone: 'Everyone',
   payee: 'Owed to',
+  payeeWhoPaid: 'Owed to (who paid)',
   total: 'Total',
   note: 'Note (optional)',
   notePlaceholder: 'e.g. lunch, taxi',
   addEntry: 'Add entry',
   needPeople: 'Add people first.',
   needAnotherPerson: 'Add one more person.',
-  everyonePays: 'Everyone is marked as owing. Deselect someone first.',
-  missingPayers: 'who owes',
+  missingPayers: 'who to split between',
+  missingOthers: 'someone else to split with',
   missingPayee: 'who it’s owed to',
   missingAmount: 'an amount',
   invalidAmount: 'a whole amount above 0',
@@ -206,6 +212,8 @@ const en: Messages = {
   splitEvenly: (count, share) => `Split ${count} ways, ${share} each`,
   splitUnevenly: (count, high, low) =>
     `Split ${count} ways: ${high.count} × ${high.share}, ${low.count} × ${low.share}`,
+  ownShare: (name, share, rest) =>
+    `${name}’s own ${share} is left out, so ${name} gets back ${rest}.`,
 
   ledger: 'Entries',
   entryCount: countEntries,

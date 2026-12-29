@@ -7,34 +7,49 @@ import { Icon } from './Icon'
 type PersonChipsProps = {
   label: string
   people: Person[]
-  excludedIds?: string[]
   selectedIds: string[]
+  /** 有值時以說明文字取代選項 */
   emptyText?: string
+  /** 一次全選或全部取消 */
+  everyone?: { label: string; onToggle: () => void }
   onToggle: (id: string) => void
 }
 
 export function PersonChips({
   label,
   people,
-  excludedIds = [],
   selectedIds,
   emptyText,
+  everyone,
   onToggle,
 }: PersonChipsProps) {
   const labelId = useId()
   const colors = getAvatarColors(people)
-  const options = people.filter((person) => !excludedIds.includes(person.id))
+  const allSelected = people.every((person) => selectedIds.includes(person.id))
 
   return (
     <div className="field" role="group" aria-labelledby={labelId}>
       <span className="field-label" id={labelId}>
         {label}
       </span>
-      {options.length === 0 ? (
+      {emptyText ? (
         <p className="hint">{emptyText}</p>
       ) : (
         <div className="chips">
-          {options.map((person) => {
+          {everyone && (
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={allSelected}
+              onClick={everyone.onToggle}
+            >
+              <span className={`avatar ${allSelected ? 'checked' : ''}`}>
+                <Icon name={allSelected ? 'check' : 'people'} />
+              </span>
+              {everyone.label}
+            </button>
+          )}
+          {people.map((person) => {
             const selected = selectedIds.includes(person.id)
             return (
               <button

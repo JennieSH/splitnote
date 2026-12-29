@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitAmount } from './split'
+import { splitAmong, splitAmount } from './split'
 
 describe('splitAmount', () => {
   it('splits evenly when the total divides exactly', () => {
@@ -26,5 +26,32 @@ describe('splitAmount', () => {
         expect(Math.max(...cents) - Math.min(...cents)).toBeLessThanOrEqual(1)
       }
     }
+  })
+})
+
+describe('splitAmong', () => {
+  it('counts the payee in the split without charging them', () => {
+    expect(splitAmong(900, ['a', 'b', 'c'], 'a')).toEqual([
+      { id: 'b', amount: 300 },
+      { id: 'c', amount: 300 },
+    ])
+  })
+
+  it('splits only between the others when the payee is not included', () => {
+    expect(splitAmong(900, ['b', 'c'], 'a')).toEqual([
+      { id: 'b', amount: 450 },
+      { id: 'c', amount: 450 },
+    ])
+  })
+
+  it('keeps each share when the total does not divide exactly', () => {
+    expect(splitAmong(100, ['a', 'b', 'c'], 'a')).toEqual([
+      { id: 'b', amount: 33.33 },
+      { id: 'c', amount: 33.33 },
+    ])
+    expect(splitAmong(100, ['a', 'b', 'c'], 'c')).toEqual([
+      { id: 'a', amount: 33.34 },
+      { id: 'b', amount: 33.33 },
+    ])
   })
 })

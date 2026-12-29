@@ -467,6 +467,14 @@ input::placeholder {
   font-weight: 600;
 }
 
+.split-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
 /* 清單 */
 .row {
   display: flex;

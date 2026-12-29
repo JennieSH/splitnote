@@ -16,6 +16,7 @@ type EntryFormProps = {
   isAmountValid: boolean
   canSubmit: boolean
   onTogglePayer: (id: string) => void
+  onToggleEveryone: () => void
   onTogglePayee: (id: string) => void
   onAmountChange: (value: string) => void
   onNoteChange: (value: string) => void
@@ -35,6 +36,16 @@ const describeSplit = (t: Messages, total: number, count: number) => {
   )
 }
 
+const describeOwnShare = (
+  t: Messages,
+  total: number,
+  payerIds: string[],
+  payee: Person
+) => {
+  const own = splitAmount(total, payerIds.length)[payerIds.indexOf(payee.id)]
+  return t.ownShare(payee.name, formatMoney(own), formatMoney(total - own))
+}
+
 export function EntryForm({
   amountFirst,
   people,
@@ -45,16 +56,25 @@ export function EntryForm({
   isAmountValid,
   canSubmit,
   onTogglePayer,
+  onToggleEveryone,
   onTogglePayee,
   onAmountChange,
   onNoteChange,
   onSubmit,
 }: EntryFormProps) {
   const t = useMessages()
-  const noPeople = people.length === 0
+  const emptyText =
+    people.length === 0
+      ? t.needPeople
+      : people.length === 1
+        ? t.needAnotherPerson
+        : undefined
+  const payee = people.find((person) => person.id === payeeId)
+  const payeeShares = payee !== undefined && payerIds.includes(payee.id)
 
   const missing = [
     payerIds.length === 0 && t.missingPayers,
+    payeeShares && payerIds.length === 1 && t.missingOthers,
     !payeeId && t.missingPayee,
     !isAmountValid && (amountInput ? t.invalidAmount : t.missingAmount),
   ].filter((item) => item !== false)
@@ -102,23 +122,16 @@ export function EntryForm({
       <PersonChips
         label={t.payers}
         people={people}
-        excludedIds={payeeId ? [payeeId] : []}
         selectedIds={payerIds}
-        emptyText={noPeople ? t.needPeople : t.needAnotherPerson}
+        emptyText={emptyText}
+        everyone={{ label: t.everyone, onToggle: onToggleEveryone }}
         onToggle={onTogglePayer}
       />
       <PersonChips
-        label={t.payee}
+        label={t.payeeWhoPaid}
         people={people}
-        excludedIds={payerIds}
         selectedIds={payeeId ? [payeeId] : []}
-        emptyText={
-          noPeople
-            ? t.needPeople
-            : people.length === 1
-              ? t.needAnotherPerson
-              : t.everyonePays
-        }
+        emptyText={emptyText}
         onToggle={onTogglePayee}
       />
       {amountFirst ? (
@@ -132,6 +145,11 @@ export function EntryForm({
       {payerIds.length > 1 && isAmountValid && (
         <p className="split-line">
           {describeSplit(t, Number(amountInput), payerIds.length)}
+          {payeeShares && (
+            <span className="split-note">
+              {describeOwnShare(t, Number(amountInput), payerIds, payee)}
+            </span>
+          )}
         </p>
       )}
       <button

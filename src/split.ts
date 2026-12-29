@@ -8,3 +8,11 @@ export const splitAmount = (total: number, count: number): number[] => {
     (_, index) => (base + (index < leftover ? 1 : 0)) / 100
   )
 }
+
+/** 依序平分給每個人；先付錢的人也在內時會算進人數，但不必付給自己。 */
+export const splitAmong = (total: number, ids: string[], payeeId: string) => {
+  const shares = splitAmount(total, ids.length)
+  return ids
+    .map((id, index) => ({ id, amount: shares[index] }))
+    .filter(({ id }) => id !== payeeId)
+}

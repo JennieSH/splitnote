@@ -24,7 +24,7 @@ import { MESSAGES, MessagesContext } from './i18n'
 import { findSameName } from './people'
 import { useLanguage, useTheme } from './preferences'
 import { calculateBalances, calculateSettlements, fromCents } from './settle'
-import { splitAmount } from './split'
+import { splitAmong } from './split'
 import { useIsMobile } from './useIsMobile'
 import './App.css'
 
@@ -130,9 +130,9 @@ function App() {
     .map((person) => person.id)
     .filter((id) => fromIds.includes(id))
   const canAddEntry =
-    uniqueFromIds.length > 0 &&
     toId !== '' &&
-    uniqueFromIds.every((id) => id !== toId) &&
+    // 先付錢的人可以一起分攤，但至少要有另一個人
+    uniqueFromIds.some((id) => id !== toId) &&
     isAmountValid
 
   const handleAddPerson = () => {
@@ -167,12 +167,15 @@ function App() {
 
   const handleAddEntry = () => {
     if (!canAddEntry) return
-    const shares = splitAmount(amountValue, uniqueFromIds.length)
-    const newEntries: Entry[] = uniqueFromIds.map((payerId, index) => ({
+    const newEntries: Entry[] = splitAmong(
+      amountValue,
+      uniqueFromIds,
+      toId
+    ).map(({ id, amount }) => ({
       id: createId(),
-      fromId: payerId,
+      fromId: id,
       toId,
-      amount: shares[index],
+      amount,
       note: noteInput.trim(),
       createdAt: new Date().toISOString(),
     }))
@@ -266,6 +269,13 @@ function App() {
           prev.includes(id)
             ? prev.filter((personId) => personId !== id)
             : [...prev, id]
+        )
+      }
+      onToggleEveryone={() =>
+        setFromIds(
+          uniqueFromIds.length === people.length
+            ? []
+            : people.map((person) => person.id)
         )
       }
       onTogglePayee={(id) => setToId((prev) => (prev === id ? '' : id))}

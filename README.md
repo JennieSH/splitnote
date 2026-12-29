@@ -9,7 +9,7 @@ Record who owes whom, and SplitNote works out who should pay whom. It's made for
 ## Highlights
 
 - **Settle up in a few transfers.** Entries cancel each other out, so you see a short list of who pays whom.
-- **Shares that always add up.** Pick everyone who owes and the total is split evenly, down to the last cent.
+- **Shares that always add up.** Pick who shares the cost and the total is split evenly, down to the last cent.
 - **No sign-up, nothing uploaded.** Your entries stay in your own browser.
 - **Works offline.** After the first visit, you can record entries without a connection, and you can install it like an app.
 
@@ -28,10 +28,10 @@ The interface comes in English and Traditional Chinese. The screenshots below sh
 ## Getting started
 
 1. Open the [app](https://jenniesh.github.io/splitnote/) and add everyone's name.
-2. Record an entry. On a phone, tap **New entry** first. Pick **Who owes** and **Owed to**, enter the **Total**, then choose **Add entry**.
+2. Record an entry. On a phone, tap **New entry** first. Under **Split between**, pick everyone who shares the cost. Under **Owed to**, pick who paid. Enter the **Total**, then choose **Add entry**.
 3. Check **Suggested transfers** to see who should pay whom.
 
-For example, Alex pays 1,350 for a hot pot dinner for three friends. Mark the three friends as owing, choose Alex under **Owed to**, and enter 1350. Each friend owes Alex 450. If Alex ate too, enter only the friends' part of the bill, because the total is split among the people who owe.
+For example, Alex pays 900 for dinner with Ben and Chloe, and all three share it. Choose **Everyone**, pick Alex under **Owed to**, and enter 900. Ben and Chloe each owe Alex 300, and Alex's own 300 is left out. If Alex paid but didn't eat, leave Alex out of **Split between**, and Ben and Chloe each owe 450.
 
 ## Using SplitNote
 
