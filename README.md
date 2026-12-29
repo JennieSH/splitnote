@@ -1,87 +1,92 @@
-# SplitNote 分帳筆記
+# SplitNote
 
-**繁體中文** | [English](README.en.md)
+English | [繁體中文](README.zh-TW.md)
 
-記下誰要給誰多少錢，自動算出最後誰該付給誰。適合朋友聚餐、室友、旅伴和家人使用。
+Record who owes whom, and SplitNote works out who should pay whom. It's made for group dinners, roommates, trips and families.
 
-**直接使用：<https://jenniesh.github.io/splitnote/>**
+**Open the app: <https://jenniesh.github.io/splitnote/>**
 
-## 畫面
+## Highlights
 
-### 桌機
+- **Settle up in a few transfers.** Entries cancel each other out, so you see a short list of who pays whom.
+- **Shares that always add up.** Pick everyone who owes and the total is split evenly, down to the last cent.
+- **No sign-up, nothing uploaded.** Your entries stay in your own browser.
+- **Works offline.** After the first visit, you can record entries without a connection, and you can install it like an app.
 
-![桌機版：左側記帳表單與帳務紀錄，右側建議轉帳與個人淨額](docs/desktop.jpg)
+## Screenshots
 
-### 深色模式
+![Desktop view with the entry form and entries on the left, suggested transfers and balances on the right](docs/screenshots/desktop.jpg)
 
-![深色模式的桌機畫面](docs/desktop-dark.jpg)
+The interface comes in English and Traditional Chinese. The screenshots below show the Chinese version.
 
-### 手機
-
-| 首頁：先看誰該付給誰 | 記一筆：點人名、自動均分 |
+| Home: who should pay whom | New entry: tap names to split |
 | :---: | :---: |
-| <img src="docs/mobile-home.jpg" width="280" alt="手機版首頁，上方是建議轉帳，下方是帳務紀錄"> | <img src="docs/mobile-form.jpg" width="280" alt="手機版記帳畫面，1000 元由三人分攤"> |
+| <img src="docs/screenshots/mobile-home.jpg" width="280" alt="Mobile home screen with suggested transfers above the entries, in Chinese"> | <img src="docs/screenshots/mobile-form.jpg" width="280" alt="Mobile entry form splitting 1,000 between three people, in Chinese"> |
 
-## 功能
+![Desktop view in dark mode, in Chinese](docs/screenshots/desktop-dark.jpg)
 
-- **多人均分**：一次選多位付款人，自動平分金額；除不盡時會補足尾差，加總一定等於總額。
-- **建議轉帳**：把所有帳務互相抵銷，整理成幾筆轉帳就能結清。
-- **個人淨額**：每個人可收回或需支付多少，一目瞭然。
-- **匯出與匯入**：以 JSON 檔備份，或把資料搬到另一台裝置。
-- **匯出 CSV**：把帳務紀錄存成 CSV，用 Excel、Numbers 或 Google 試算表開啟。CSV 只供查看，不能再匯入。
-- **避免誤刪**：清除資料和移除人員前會先確認，刪除單筆帳務可以復原。
-- **中英文介面**：預設依瀏覽器語言，也可以隨時切換。
-- **深色模式**：預設跟隨系統，也可以手動切換。
-- **可安裝、可離線**：能裝到手機或電腦桌面，沒有網路也能記帳。
-- **手機與桌機**都能使用。
+## Getting started
 
-## 資料與隱私
+1. Open the [app](https://jenniesh.github.io/splitnote/) and add everyone's name.
+2. Record an entry. On a phone, tap **New entry** first. Pick **Who owes** and **Owed to**, enter the **Total**, then choose **Add entry**.
+3. Check **Suggested transfers** to see who should pay whom.
 
-不需要註冊，也沒有伺服器。所有資料只存在你的瀏覽器（localStorage）裡，不會上傳。
+For example, Alex pays 1,350 for a hot pot dinner for three friends. Mark the three friends as owing, choose Alex under **Owed to**, and enter 1350. Each friend owes Alex 450. If Alex ate too, enter only the friends' part of the bill, because the total is split among the people who owe.
 
-因此資料不會在裝置之間同步，清除瀏覽器資料時也會一起消失，重要的紀錄請記得匯出備份。匯入備份會**取代**目前的資料，而不是合併。
+## Using SplitNote
 
-## 安裝成 App
+- **See each person's balance**: **Balances** shows what each person gets back or owes. On a phone, tap **Show balances**.
+- **Delete an entry**: tap the trash icon. You can **Undo** it for about six seconds.
+- **Remove a person**: use **Edit people**, or **Manage** on a phone. This also deletes that person's entries, so the app asks first.
+- **Back up or move your data**: open the **Data** menu (the ☰ icon on a phone) and choose **Export backup**. On the other device, choose **Import backup**.
+- **Open entries in a spreadsheet**: choose **Export CSV** in the same menu. The file is meant for Excel, Numbers or Google Sheets, and can't be imported back.
+- **Start over**: **Clear all data** in the same menu deletes everything. The app asks first and offers to export a backup.
+- **Change language or theme**: both follow your browser and system at first. Use the buttons at the top to switch.
 
-網站需要以 HTTPS 開啟（本機的 `localhost` 除外）。
+### Install it as an app
 
-- **iPhone／iPad**：用 Safari 開啟，點「分享」→「加入主畫面」。
-- **Android**：用 Chrome 開啟，從選單選「安裝應用程式」或「加到主畫面」。
-- **電腦**：用 Chrome 或 Edge 開啟，點網址列右側的安裝圖示。
+- **iPhone and iPad**: open it in Safari, then tap Share → Add to Home Screen.
+- **Android**: open it in Chrome, then choose Install app or Add to Home screen from the menu.
+- **Computer**: open it in Chrome or Edge, then click the install icon in the address bar.
 
-在 iPhone 和 iPad 上，主畫面的 App 和 Safari 各自存放資料。如果已經在 Safari 記了帳，請先匯出備份，再到 App 裡匯入。
+SplitNote has only been tested in Chrome on a Mac, including at phone screen sizes. It hasn't been tested on a real phone or in other browsers yet.
 
-開啟過一次後就能離線使用。有新版本時，連上網路重新開啟就會更新。
+## Good to know
 
-## 開始使用
+- **Clearing your browser data deletes your entries.** Export a backup of anything you want to keep.
+- **Data doesn't sync between devices.** Use a backup file to move it.
+- **Importing a backup replaces your current data.** It doesn't merge the two, and it can't be undone.
+- **On iPhone and iPad, the Home Screen app and Safari store data separately.** If you already have entries in Safari, export a backup there and import it in the app.
 
-建議使用 Node.js 26（已寫在 `.nvmrc`，用 nvm 的話執行 `nvm use` 即可）。最低需求是 20.19 以上的 20.x，或 22.12 以上。
+## FAQ
 
-```bash
-npm install
-npm run dev
-```
+**Can I use other currencies?**
+Amounts are shown with a plain `$` sign, and there is no currency conversion. If everyone uses the same currency, the results still work.
 
-接著打開終端機顯示的網址，預設是 http://localhost:5173 。
+**Can I enter cents?**
+No, totals are whole numbers. Shares can still have cents: 1,000 split three ways becomes 333.34, 333.33 and 333.33.
 
-| 指令 | 用途 |
-| --- | --- |
-| `npm run dev` | 啟動開發伺服器 |
-| `npm run build` | 檢查型別並建置到 `dist/` |
-| `npm run preview` | 預覽建置結果 |
-| `npm run lint` | 執行 ESLint |
-| `npm test` | 執行單元測試（需要 Node.js 22.12 以上） |
+**Can I edit an entry?**
+Not yet. Delete it and add it again.
 
-建置結果是純靜態檔案，可以放到任何靜態網站空間。預設會部署在網域根目錄；如果要放在子路徑，建置時加上 [`base`](https://vite.dev/config/shared-options.html#base)，例如 `npm run build -- --base=/splitnote/`。
+**Can several people share one list?**
+No. Each browser keeps its own data. You can send someone a backup file, but later changes won't sync.
 
-推送到 `main` 後，GitHub Actions 會先跑 lint 和測試，通過後才建置並部署到 GitHub Pages，設定在 `.github/workflows/deploy.yml`。
+**How do I get a new version?**
+Reopen the app while you're online.
 
-## 技術
+## Under the hood
 
-React 19、TypeScript、Vite，沒有其他執行期套件。
+- **React 19 and TypeScript, with no other runtime libraries.** Settlement, splitting, CSV and offline support are all written in this repo.
+- **Money is calculated in cents.** This avoids decimal rounding errors, and leftover cents are handed out so shares match the total.
+- **Settlement pairs the largest debt with the largest credit.** Each transfer clears at least one person, so a group never needs more transfers than its size minus one.
+- **A small hand-written service worker** makes the app work offline. Its cache version comes from the built files, so a new release replaces the old cache.
+- **Unit tests guard the core logic.** GitHub Actions runs them before every deployment to GitHub Pages.
 
-介面文字集中在 `src/i18n.ts`。離線功能在 `src/sw.js`，只在建置後的版本啟用，可用 `npm run build` 和 `npm run preview` 測試。
+## Development
 
-## 授權
+See the [development guide](docs/DEVELOPMENT.md) for setup, project structure and deployment.
+
+## License
 
 [MIT](LICENSE)
