@@ -4,6 +4,8 @@
 
 Record who owes whom, and SplitNote works out who should pay whom. Made for group dinners, roommates, trips and families.
 
+**Try it: <https://jenniesh.github.io/splitnote/>**
+
 ## Screenshots
 
 ### Desktop
@@ -71,7 +73,9 @@ Then open the address shown in the terminal, http://localhost:5173 by default.
 | `npm run preview` | Preview the build |
 | `npm run lint` | Run ESLint |
 
-The build is fully static, so any static host will do. It expects to be served from the domain root; to host it under a subpath (such as a GitHub Pages project site), set Vite's [`base`](https://vite.dev/config/shared-options.html#base) first.
+The build is fully static, so any static host will do. It expects to be served from the domain root; to host it under a subpath, pass [`base`](https://vite.dev/config/shared-options.html#base) when building, for example `npm run build -- --base=/splitnote/`.
+
+Pushing to `main` builds the app and deploys it to GitHub Pages through GitHub Actions; see `.github/workflows/deploy.yml`.
 
 ## Tech
 

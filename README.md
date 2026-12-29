@@ -4,6 +4,8 @@
 
 記下誰要給誰多少錢，自動算出最後誰該付給誰。適合朋友聚餐、室友、旅伴和家人使用。
 
+**直接使用：<https://jenniesh.github.io/splitnote/>**
+
 ## 畫面
 
 ### 桌機
@@ -69,7 +71,9 @@ npm run dev
 | `npm run preview` | 預覽建置結果 |
 | `npm run lint` | 執行 ESLint |
 
-建置結果是純靜態檔案，可以放到任何靜態網站空間。預設會部署在網域根目錄；如果要放在子路徑（例如 GitHub Pages 的專案頁面），請先設定 Vite 的 [`base`](https://vite.dev/config/shared-options.html#base)。
+建置結果是純靜態檔案，可以放到任何靜態網站空間。預設會部署在網域根目錄；如果要放在子路徑，建置時加上 [`base`](https://vite.dev/config/shared-options.html#base)，例如 `npm run build -- --base=/splitnote/`。
+
+推送到 `main` 後，GitHub Actions 會自動建置並部署到 GitHub Pages，設定在 `.github/workflows/deploy.yml`。
 
 ## 技術
 
