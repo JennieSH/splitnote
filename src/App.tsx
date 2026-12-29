@@ -19,6 +19,7 @@ import { BalanceList, Settlements } from './components/Summary'
 import { focusAfterUpdate, PEOPLE_HEADING_ID } from './dom'
 import { MESSAGES, MessagesContext } from './i18n'
 import { useLanguage, useTheme } from './preferences'
+import { calculateBalances, calculateSettlements, fromCents } from './settle'
 import { splitAmount } from './split'
 import { useIsMobile } from './useIsMobile'
 import './App.css'
@@ -51,9 +52,6 @@ const safeParse = <T,>(raw: string | null, fallback: T): T => {
     return fallback
   }
 }
-
-const toCents = (value: number) => Math.round(value * 100)
-const fromCents = (value: number) => value / 100
 
 function App() {
   const [people, setPeople] = useState<Person[]>(() => {
@@ -98,55 +96,15 @@ function App() {
     return () => clearTimeout(timer)
   }, [removed])
 
-  const balancesCents = useMemo(() => {
-    const map = new Map<string, number>()
-    people.forEach((person) => map.set(person.id, 0))
-    entries.forEach((entry) => {
-      const amount = toCents(entry.amount)
-      map.set(entry.fromId, (map.get(entry.fromId) ?? 0) - amount)
-      map.set(entry.toId, (map.get(entry.toId) ?? 0) + amount)
-    })
-    return map
-  }, [people, entries])
+  const balancesCents = useMemo(
+    () => calculateBalances(people, entries),
+    [people, entries]
+  )
 
-  const settlements = useMemo(() => {
-    const creditors = [] as { id: string; amount: number }[]
-    const debtors = [] as { id: string; amount: number }[]
-
-    balancesCents.forEach((amount, id) => {
-      if (amount > 0) creditors.push({ id, amount })
-      if (amount < 0) debtors.push({ id, amount: -amount })
-    })
-
-    creditors.sort((a, b) => b.amount - a.amount)
-    debtors.sort((a, b) => b.amount - a.amount)
-
-    const results: { fromId: string; toId: string; amount: number }[] = []
-    let i = 0
-    let j = 0
-
-    while (i < debtors.length && j < creditors.length) {
-      const debtor = debtors[i]
-      const creditor = creditors[j]
-      const transfer = Math.min(debtor.amount, creditor.amount)
-
-      if (transfer > 0) {
-        results.push({
-          fromId: debtor.id,
-          toId: creditor.id,
-          amount: transfer,
-        })
-      }
-
-      debtor.amount -= transfer
-      creditor.amount -= transfer
-
-      if (debtor.amount === 0) i += 1
-      if (creditor.amount === 0) j += 1
-    }
-
-    return results
-  }, [balancesCents])
+  const settlements = useMemo(
+    () => calculateSettlements(balancesCents),
+    [balancesCents]
+  )
 
   const peopleById = useMemo(() => {
     const map = new Map<string, string>()

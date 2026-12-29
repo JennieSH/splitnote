@@ -70,10 +70,11 @@ npm run dev
 | `npm run build` | 檢查型別並建置到 `dist/` |
 | `npm run preview` | 預覽建置結果 |
 | `npm run lint` | 執行 ESLint |
+| `npm test` | 執行單元測試（需要 Node.js 22.12 以上） |
 
 建置結果是純靜態檔案，可以放到任何靜態網站空間。預設會部署在網域根目錄；如果要放在子路徑，建置時加上 [`base`](https://vite.dev/config/shared-options.html#base)，例如 `npm run build -- --base=/splitnote/`。
 
-推送到 `main` 後，GitHub Actions 會自動建置並部署到 GitHub Pages，設定在 `.github/workflows/deploy.yml`。
+推送到 `main` 後，GitHub Actions 會先跑 lint 和測試，通過後才建置並部署到 GitHub Pages，設定在 `.github/workflows/deploy.yml`。
 
 ## 技術
 
