@@ -12,6 +12,8 @@ type PersonChipsProps = {
   emptyText?: string
   /** 一次全選或全部取消 */
   everyone?: { label: string; onToggle: () => void }
+  /** 只顯示目前的選擇，不能更改 */
+  disabled?: boolean
   onToggle: (id: string) => void
 }
 
@@ -21,6 +23,7 @@ export function PersonChips({
   selectedIds,
   emptyText,
   everyone,
+  disabled,
   onToggle,
 }: PersonChipsProps) {
   const labelId = useId()
@@ -57,6 +60,7 @@ export function PersonChips({
                 type="button"
                 className="chip"
                 aria-pressed={selected}
+                disabled={disabled}
                 title={person.name}
                 onClick={() => onToggle(person.id)}
               >

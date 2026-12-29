@@ -36,7 +36,7 @@ For example, Alex pays 900 for dinner with Ben and Chloe, and all three share it
 ## Using SplitNote
 
 - **See each person's balance**: **Balances** shows what each person gets back or owes. On a phone, it's under **Settle up**.
-- **Record a payment**: once the money has been sent, choose **Mark as paid** next to the suggested transfer. The payment is added to your entries and the balances update.
+- **Record a payment**: once the money has been sent, choose **Mark as paid** next to the suggested transfer. The payment is added to your entries and the balances update. You can change its amount and note later, but not who paid or who was paid.
 - **Edit an entry**: tap it in **Entries** to change who owes, who it's owed to, the amount or the note. Choose **Everyone** to split that entry evenly between everyone instead.
 - **Delete an entry**: click the trash icon. On a phone, tap the entry, then **Delete**. You can **Undo** it for about six seconds.
 - **Remove a person**: tap their name at the top of the page. On a phone, tap **Manage**, then the trash icon. This also deletes their entries, so the app asks first.

@@ -422,7 +422,7 @@ input::placeholder {
   border-color: var(--chip-border);
 }
 
-.chip:hover {
+.chip:where(:not(:disabled)):hover {
   background: var(--surface-muted);
 }
 
@@ -432,7 +432,7 @@ input::placeholder {
   color: var(--on-accent);
 }
 
-.chip[aria-pressed='true']:hover {
+.chip[aria-pressed='true']:where(:not(:disabled)):hover {
   background: var(--accent-dark);
 }
 
@@ -585,6 +585,14 @@ input::placeholder {
 
 .split-hint {
   margin-top: 0.5rem;
+}
+
+.chip:disabled {
+  cursor: not-allowed;
+}
+
+.chip:disabled[aria-pressed='false'] {
+  opacity: 0.4;
 }
 
 /* 對話框 */
@@ -1030,7 +1038,7 @@ input::placeholder {
   }
 
   .button:active:not(:disabled),
-  .chip:active,
+  .chip:active:not(:disabled),
   .nav-add:active,
   .nav-tab:active,
   .icon-button:active {

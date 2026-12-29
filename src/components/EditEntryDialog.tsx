@@ -55,6 +55,7 @@ export function EditEntryDialog({
       key="from"
       label={isPayment ? t.paidTo : t.payer}
       people={people}
+      disabled={isPayment}
       selectedIds={splitAll ? peopleIds : [sides.fromId]}
       everyone={
         isPayment
@@ -71,6 +72,7 @@ export function EditEntryDialog({
       key="to"
       label={isPayment ? t.paidBy : splitAll ? t.payeeWhoPaid : t.payee}
       people={people}
+      disabled={isPayment}
       selectedIds={[sides.toId]}
       onToggle={(id) => setSides(replaceSide(sides, 'toId', id))}
     />,

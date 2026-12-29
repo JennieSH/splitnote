@@ -31,10 +31,10 @@ const zh = {
   paid: (from: string, to: string) => `${from}已付給${to}`,
   paidTitle: '記下這筆付款？',
   paidBody: (from: string, to: string, amount: string) =>
-    `${from}付給${to} ${amount}。記下後會出現在帳務裡，之後可以修改或刪除。`,
+    `${from}付給${to} ${amount}。記下後會出現在帳務裡，之後可以改金額、備註或刪除。`,
   confirmPaid: '記為已付',
   editPaymentTitle: '編輯付款紀錄',
-  editPaymentHint: '這筆是還款，記的是一個人付給另一個人。',
+  editPaymentHint: '付款人和收款人不能修改；記錯人時，請刪除這筆再重新標記。',
   paidBy: '付款人',
   paidTo: '收款人',
 
@@ -186,10 +186,11 @@ const en: Messages = {
   paid: (from, to) => `${from} paid ${to}`,
   paidTitle: 'Record this payment?',
   paidBody: (from, to, amount) =>
-    `${from} paid ${to} ${amount}. It will show up in Entries, where you can edit or delete it.`,
+    `${from} paid ${to} ${amount}. It will show up in Entries, where you can change the amount or note, or delete it.`,
   confirmPaid: 'Record payment',
   editPaymentTitle: 'Edit payment',
-  editPaymentHint: 'This records money one person paid back to another.',
+  editPaymentHint:
+    'Who paid and who was paid can’t be changed. If they’re wrong, delete this payment and record it again.',
   paidBy: 'Paid by',
   paidTo: 'Paid to',
 
