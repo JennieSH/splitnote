@@ -36,6 +36,7 @@ For example, Alex pays 1,350 for a hot pot dinner for three friends. Mark the th
 ## Using SplitNote
 
 - **See each person's balance**: **Balances** shows what each person gets back or owes. On a phone, tap **Show balances**.
+- **Edit an entry**: tap it in **Entries** to change who owes, who it's owed to, the amount or the note.
 - **Delete an entry**: tap the trash icon. You can **Undo** it for about six seconds.
 - **Remove a person**: use **Edit people**, or **Manage** on a phone. This also deletes that person's entries, so the app asks first.
 - **Back up or move your data**: open the **Data** menu (the ☰ icon on a phone) and choose **Export backup**. On the other device, choose **Import backup**.
@@ -64,10 +65,10 @@ SplitNote has only been tested in Chrome on a Mac, including at phone screen siz
 Amounts are shown with a plain `$` sign, and there is no currency conversion. If everyone uses the same currency, the results still work.
 
 **Can I enter cents?**
-No, totals are whole numbers. Shares can still have cents: 1,000 split three ways becomes 333.34, 333.33 and 333.33.
+New entries take whole numbers. Shares can still have cents: 1,000 split three ways becomes 333.34, 333.33 and 333.33. When you edit an entry, you can enter up to two decimal places.
 
-**Can I edit an entry?**
-Not yet. Delete it and add it again.
+**If I edit one person's share, do the others change?**
+No. A split is saved as one entry per person, and each is edited on its own. To split a different total, delete those entries and add a new one.
 
 **Can several people share one list?**
 No. Each browser keeps its own data. You can send someone a backup file, but later changes won't sync.

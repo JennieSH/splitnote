@@ -11,6 +11,7 @@ type LedgerProps = {
   peopleById: Map<string, string>
   /** 剛刪除、仍可復原的帳務 */
   removedEntry: Entry | null
+  onEdit: (id: string) => void
   onRemove: (id: string) => void
   onUndo: () => void
 }
@@ -19,6 +20,7 @@ export function Ledger({
   entries,
   peopleById,
   removedEntry,
+  onEdit,
   onRemove,
   onUndo,
 }: LedgerProps) {
@@ -59,15 +61,24 @@ export function Ledger({
         <ul className="rows">
           {entries.map((entry) => (
             <li key={entry.id} className="row">
-              <div className="row-main">
-                <p className="entry-main">{describe(entry)}</p>
-                <p className="entry-sub">
-                  {[formatDate(entry.createdAt), entry.note || t.noNote]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-              <span className="amount">{formatMoney(entry.amount)}</span>
+              <button
+                type="button"
+                className="entry-button"
+                aria-label={t.editEntry(summarize(entry))}
+                onClick={() => onEdit(entry.id)}
+              >
+                <span className="row-main">
+                  <span className="entry-main">
+                    {describe(entry)} <Icon name="pencil" />
+                  </span>
+                  <span className="entry-sub">
+                    {[formatDate(entry.createdAt), entry.note || t.noNote]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+                <span className="amount">{formatMoney(entry.amount)}</span>
+              </button>
               <button
                 type="button"
                 className="icon-button"

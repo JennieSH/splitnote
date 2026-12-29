@@ -461,6 +461,35 @@ input::placeholder {
   overflow-wrap: anywhere;
 }
 
+.entry-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 44px;
+  margin-left: -0.5rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.entry-button:hover {
+  background: var(--hover);
+}
+
+.entry-main,
+.entry-sub {
+  display: block;
+}
+
+.entry-main .icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--muted);
+  vertical-align: -0.05rem;
+}
+
 .entry-sub {
   font-weight: 400;
 }
@@ -591,6 +620,10 @@ input::placeholder {
   justify-content: flex-end;
   gap: 0.6rem;
   margin-top: 1.5rem;
+}
+
+.entry-form .dialog-actions {
+  margin-top: 0.4rem;
 }
 
 .dialog-actions .push {

@@ -11,12 +11,14 @@ import {
 import { downloadCsv } from './csv'
 import { DataMenu } from './components/DataMenu'
 import { Dialog } from './components/Dialog'
+import { EditEntryDialog } from './components/EditEntryDialog'
 import { EntryForm } from './components/EntryForm'
 import { Icon } from './components/Icon'
 import { Ledger } from './components/Ledger'
 import { PeopleDialog, PeopleStrip, PeopleSummary } from './components/People'
 import { BalanceList, Settlements } from './components/Summary'
 import { focusAfterUpdate, PEOPLE_HEADING_ID } from './dom'
+import { updateEntry, type EntryChanges } from './edit'
 import { MESSAGES, MessagesContext } from './i18n'
 import { useLanguage, useTheme } from './preferences'
 import { calculateBalances, calculateSettlements, fromCents } from './settle'
@@ -72,6 +74,7 @@ function App() {
   const [noteInput, setNoteInput] = useState('')
   const [importState, setImportState] = useState<ImportState | null>(null)
   const [removed, setRemoved] = useState<RemovedEntry | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [personToRemove, setPersonToRemove] = useState<Person | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
   // 僅手機版使用的全螢幕視窗
@@ -161,6 +164,11 @@ function App() {
     setAmountInput('')
     setNoteInput('')
     setMobileView(null)
+  }
+
+  const handleSaveEntry = (id: string, changes: EntryChanges) => {
+    setEntries((prev) => updateEntry(prev, id, changes))
+    setEditingId(null)
   }
 
   const handleRemoveEntry = (id: string) => {
@@ -256,6 +264,7 @@ function App() {
       entries={entries}
       peopleById={peopleById}
       removedEntry={removed?.entry ?? null}
+      onEdit={setEditingId}
       onRemove={handleRemoveEntry}
       onUndo={handleUndoRemove}
     />
@@ -286,6 +295,8 @@ function App() {
     onAdd: handleAddPerson,
     onRemove: setPersonToRemove,
   }
+
+  const entryToEdit = entries.find((entry) => entry.id === editingId)
 
   const removeCount = personToRemove
     ? entries.filter(
@@ -425,6 +436,16 @@ function App() {
 
         {isMobile && mobileView === 'people' && (
           <PeopleDialog {...peopleProps} onClose={() => setMobileView(null)} />
+        )}
+
+        {entryToEdit && (
+          <EditEntryDialog
+            entry={entryToEdit}
+            people={people}
+            fullScreen={isMobile}
+            onSave={(changes) => handleSaveEntry(entryToEdit.id, changes)}
+            onClose={() => setEditingId(null)}
+          />
         )}
 
         {importState?.status === 'confirm' && (
