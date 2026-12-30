@@ -223,78 +223,9 @@ input::placeholder {
 }
 
 /* 資料管理選單 */
-.data-menu {
-  position: relative;
-  flex: none;
-}
-
-.menu-list {
-  position: absolute;
-  z-index: 10;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  width: 19rem;
-  padding: 0.4rem;
-  border: 1px solid var(--surface-border);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 8px 24px var(--shadow-color);
-}
-
-.menu-list button {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.4rem 0.8rem;
-  border-radius: 10px;
-  text-align: left;
-}
-
-.menu-list button:hover:not(:disabled) {
-  background: var(--accent-soft);
-}
-
-.menu-list button:disabled {
-  color: var(--disabled-text);
-}
-
 .danger-text,
 .button.danger-text {
   color: var(--danger-text);
-}
-
-.menu-list .separated {
-  margin-top: 0.4rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--surface-border);
-}
-
-.menu-info {
-  display: grid;
-  gap: 0.3rem;
-  margin-bottom: 0.4rem;
-  padding: 0.5rem 0.8rem 0.8rem;
-  border-bottom: 1px solid var(--surface-border);
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.menu-info strong {
-  color: var(--text);
-}
-
-.menu-info .status {
-  margin-left: 0.6rem;
-  font-size: inherit;
-}
-
-.menu-hint {
-  display: block;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.menu-list button:disabled .menu-hint {
-  color: inherit;
 }
 
 /* 備份與還原結果 */
@@ -653,6 +584,11 @@ input::placeholder {
   overflow-wrap: anywhere;
 }
 
+/* 中文只在標點後換行，放不下時才從字中間斷開 */
+.dialog :is(p, li) {
+  word-break: keep-all;
+}
+
 .dialog::backdrop {
   background: rgba(0, 0, 0, 0.45);
 }
@@ -710,6 +646,30 @@ input::placeholder {
 
 .compare td:last-child {
   font-weight: 600;
+}
+
+.dialog-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.4rem 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+/* 清除前先備份 */
+.backup-first {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+.backup-first .button {
+  flex: none;
 }
 
 .entry-form .dialog-actions {
@@ -1018,10 +978,18 @@ input::placeholder {
   outline-offset: 2px;
 }
 
+.settings-warning strong {
+  display: block;
+}
+
 .settings-warning {
   margin-bottom: 0.75rem;
   padding: 0 0.25rem;
   font-size: 0.95rem;
+}
+
+.card.settings-card {
+  padding: 0;
 }
 
 .settings-card .settings-item {
@@ -1142,10 +1110,6 @@ input::placeholder {
 
   .card {
     padding: 1.1rem;
-  }
-
-  .card.settings-card {
-    padding: 0;
   }
 
   /* 按下時立即有反應，取代瀏覽器預設的灰色閃爍 */

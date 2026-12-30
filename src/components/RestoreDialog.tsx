@@ -32,9 +32,9 @@ export function RestoreDialog({
     <Dialog title={t.importTitle} onClose={onClose}>
       {(close) => (
         <>
-          <p>
-            {t.importFile(
-              fileName,
+          <p>{fileName}</p>
+          <p className="hint">
+            {t.backedUpAt(
               backup.exportedAt
                 ? formatDateTime(t, backup.exportedAt, now)
                 : t.unknownDate
@@ -58,10 +58,11 @@ export function RestoreDialog({
               ))}
             </tbody>
           </table>
-          <p>
-            {t.importReplaces}
-            {backup.settings && ` ${t.importSettings}`}
-          </p>
+          <ul className="dialog-list">
+            <li>{t.importReplaces}</li>
+            {backup.settings && <li>{t.importSettings}</li>}
+            <li>{t.cannotUndo}</li>
+          </ul>
           <div className="dialog-actions">
             <button
               type="button"

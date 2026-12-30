@@ -2,7 +2,6 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12.5l4.5 4.5L19 7.5',
-  chevron: 'M6 9l6 6 6-6',
   next: 'M9 6l6 6-6 6',
   settle: 'M4 8.5h15l-4-4M20 15.5H5l4 4',
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',

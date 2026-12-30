@@ -48,8 +48,8 @@ const zh = {
   discard: '放棄',
 
   data: '資料管理',
-  dataWarning: '資料只存在這個裝置，',
-  dataWarningLoss: '移除 App、清除瀏覽器資料或換裝置就會消失。',
+  dataWarning: '資料只存在這個裝置。',
+  dataWarningLoss: '清除瀏覽器資料、換裝置或移除 App 就會消失。',
   backup: '備份',
   lastBackup: (when: string) => `上次備份：${when}`,
   neverBackedUp: '從來沒有',
@@ -65,9 +65,9 @@ const zh = {
     denied: '空間不足或太久沒開時可能清掉資料，請記得備份。',
     unknown: '這個瀏覽器沒有提供狀態，請記得備份。',
   },
-  csvHint: '給 Google 試算表或 Excel 用，不能用來還原。',
+  csvHint: '給試算表使用，不能用來還原。',
   export: '匯出',
-  clearHint: '刪除所有人員和帳務，並重設語言和外觀。清除前會再確認。',
+  clearHint: '清除前會再確認。',
   exportData: '立即備份',
   backupOverdue: '超過 30 天沒備份了。帳務只存在這個裝置，建議備份一份。',
   backupMissing: '你還沒備份過。帳務只存在這個裝置，建議備份一份。',
@@ -77,13 +77,13 @@ const zh = {
   clearData: '清除所有資料',
   chooseFile: '選擇備份檔',
   importTitle: '從備份檔還原？',
-  importFile: (file: string, when: string) => `「${file}」，備份時間：${when}`,
+  backedUpAt: (when: string) => `備份時間：${when}`,
   importCurrent: '目前',
   importBackup: '備份檔',
   latestEntry: '最新一筆',
   noEntry: '沒有',
-  importReplaces: '還原後會完全取代目前的資料，而且無法復原。',
-  importSettings: '語言和外觀也會換成備份檔的設定。',
+  importReplaces: '完全取代目前的資料，不會合併。',
+  importSettings: '語言和外觀換成備份檔的設定。',
   confirmImport: '確認還原',
   imported: (people: number, entries: number) =>
     `已還原 ${people} 位人員、${entries} 筆帳務。`,
@@ -98,8 +98,13 @@ const zh = {
     notSaved: '這個裝置存不下，可能是空間不足。原本的資料沒有變動。',
   } as Record<ImportErrorCode, string>,
   clearTitle: '清除所有資料？',
-  clearBody: (people: number, entries: number) =>
-    `會刪除 ${people} 位人員、${entries} 筆帳務，語言和外觀也會回到預設，而且無法復原。`,
+  clearIntro: '會清除：',
+  clearItems: (people: number, entries: number) => [
+    `${people} 位人員`,
+    `${entries} 筆帳務`,
+    '語言和外觀設定',
+  ],
+  cannotUndo: '完成後無法復原。',
   exportFirst: '先備份',
   clear: '清除',
 
@@ -228,7 +233,7 @@ const en: Messages = {
   discard: 'Discard',
 
   data: 'Data',
-  dataWarning: 'Your data is only on this device. ',
+  dataWarning: 'Your data is only on this device.',
   dataWarningLoss:
     'Removing the app, clearing your browser data or changing devices deletes it.',
   backup: 'Backup',
@@ -250,8 +255,7 @@ const en: Messages = {
   },
   csvHint: 'For Google Sheets or Excel. Can’t be used to restore.',
   export: 'Export',
-  clearHint:
-    'Deletes everyone and all entries, and resets language and appearance. You’ll be asked to confirm.',
+  clearHint: 'You’ll be asked to confirm.',
   exportData: 'Back up now',
   backupOverdue:
     'It’s been over 30 days since your last backup. Your entries are only on this device, so it’s a good idea to back them up.',
@@ -263,13 +267,12 @@ const en: Messages = {
   clearData: 'Clear all data',
   chooseFile: 'Choose a backup file',
   importTitle: 'Restore this backup?',
-  importFile: (file, when) => `“${file}”, backed up: ${when}`,
+  backedUpAt: (when) => `Backed up: ${when}`,
   importCurrent: 'Current',
   importBackup: 'Backup',
   latestEntry: 'Latest entry',
   noEntry: 'None',
-  importReplaces:
-    'Restoring replaces all your current data, and can’t be undone.',
+  importReplaces: 'Your current data is replaced, not merged.',
   importSettings: 'Language and appearance change to the backup’s settings.',
   confirmImport: 'Restore',
   imported: (people, entries) =>
@@ -286,8 +289,13 @@ const en: Messages = {
       'this device couldn’t save it, possibly because it’s out of space. Your current data hasn’t changed.',
   },
   clearTitle: 'Clear all data?',
-  clearBody: (people, entries) =>
-    `This deletes ${countPeople(people)} and ${countEntries(entries)}, resets language and appearance, and can’t be undone.`,
+  clearIntro: 'This clears:',
+  clearItems: (people, entries) => [
+    countPeople(people),
+    countEntries(entries),
+    'Language and appearance settings',
+  ],
+  cannotUndo: 'This can’t be undone.',
   exportFirst: 'Back up first',
   clear: 'Clear',
 

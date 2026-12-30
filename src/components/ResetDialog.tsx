@@ -28,20 +28,21 @@ export function ResetDialog({
     <Dialog title={t.clearTitle} onClose={onClose}>
       {(close) => (
         <>
-          <p>{t.clearBody(people, entries)}</p>
-          <p role="status">
-            {describeLastBackup(t, lastBackup)}
-            {sent && (
-              <>
-                <br />
-                {t.checkBackupFile}
-              </>
-            )}
-          </p>
-          <div className="dialog-actions">
+          <p>{t.clearIntro}</p>
+          <ul className="dialog-list">
+            {t.clearItems(people, entries).map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p>{t.cannotUndo}</p>
+          <div className="backup-first">
+            <div role="status">
+              <p>{describeLastBackup(t, lastBackup)}</p>
+              {sent && <p className="hint">{t.checkBackupFile}</p>}
+            </div>
             <button
               type="button"
-              className="button quiet push"
+              className="button ghost"
               disabled={people === 0}
               onClick={async () => {
                 if (await onExport()) setSent(true)
@@ -49,6 +50,8 @@ export function ResetDialog({
             >
               {t.exportFirst}
             </button>
+          </div>
+          <div className="dialog-actions">
             <button
               type="button"
               className="button ghost"

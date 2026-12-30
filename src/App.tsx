@@ -11,7 +11,6 @@ import { useBackupReminder } from './backupReminder'
 import { BackupReminder } from './components/BackupReminder'
 import { downloadCsv } from './csv'
 import { BottomNav, type Tab } from './components/BottomNav'
-import { DataMenu } from './components/DataMenu'
 import { Dialog } from './components/Dialog'
 import { EditEntryDialog } from './components/EditEntryDialog'
 import { EntryForm } from './components/EntryForm'
@@ -104,11 +103,9 @@ function App() {
   const [paymentToRecord, setPaymentToRecord] = useState<SettlementItem | null>(
     null
   )
-  // 僅手機版使用的分頁與視窗
+  // 分頁、表單與人員視窗僅手機版使用；設定在桌面版只有資料管理
   const [tab, setTab] = useState<Tab>('settle')
-  const [mobileView, setMobileView] = useState<
-    'form' | 'people' | 'settings' | null
-  >(null)
+  const [view, setView] = useState<'form' | 'people' | 'settings' | null>(null)
   const isMobile = useIsMobile()
   const { language, savedLanguage, chooseLanguage, toggleLanguage } =
     useLanguage()
@@ -275,7 +272,7 @@ function App() {
     const file = input.files?.[0]
     if (!file) return
     // 結果顯示在主畫面上，先離開設定頁
-    setMobileView(null)
+    setView(null)
     try {
       const data = parseBackup(await file.text())
       setImportState({ status: 'confirm', fileName: file.name, data })
@@ -329,12 +326,6 @@ function App() {
     if (saved) markBackedUp()
     return saved
   }
-  /** 從首頁或桌面版選單備份，提示顯示在主畫面上 */
-  const handleExportFromHome = async () => {
-    const saved = await handleExport()
-    if (saved) setImportState({ status: 'backedUp' })
-    return saved
-  }
   const handleExportCsv = () => downloadCsv({ people, entries }, t)
   const handleImport = () => fileInputRef.current?.click()
 
@@ -347,8 +338,10 @@ function App() {
     <BackupReminder
       hasBackup={lastBackup !== null}
       onExport={async () => {
+        if (!(await handleExport())) return
+        setImportState({ status: 'backedUp' })
         // 提醒會消失，原本的按鈕已不存在
-        if (await handleExportFromHome()) focusAfterUpdate(TRANSFERS_HEADING_ID)
+        focusAfterUpdate(TRANSFERS_HEADING_ID)
       }}
       onDismiss={() => {
         dismissReminder()
@@ -446,7 +439,7 @@ function App() {
                 type="button"
                 className="icon-button"
                 aria-label={t.settings}
-                onClick={() => setMobileView('settings')}
+                onClick={() => setView('settings')}
               >
                 <Icon name="gear" />
               </button>
@@ -471,16 +464,13 @@ function App() {
                 >
                   {language === 'zh' ? 'English' : '中文'}
                 </button>
-                <DataMenu
-                  canExport={people.length > 0}
-                  canExportCsv={entries.length > 0}
-                  lastBackup={lastBackup}
-                  persistence={persistence}
-                  onExport={handleExportFromHome}
-                  onExportCsv={handleExportCsv}
-                  onImport={handleImport}
-                  onReset={() => setResetOpen(true)}
-                />
+                <button
+                  type="button"
+                  className="button ghost"
+                  onClick={() => setView('settings')}
+                >
+                  {t.data}
+                </button>
               </>
             )}
           </div>
@@ -522,7 +512,7 @@ function App() {
                 {backupReminder}
                 <PeopleSummary
                   people={people}
-                  onManage={() => setMobileView('people')}
+                  onManage={() => setView('people')}
                 />
                 {people.length > 0 && (
                   <>
@@ -558,7 +548,7 @@ function App() {
               <BottomNav
                 tab={tab}
                 onChange={changeTab}
-                onAdd={() => setMobileView('form')}
+                onAdd={() => setView('form')}
               />
             )}
           </main>
@@ -599,18 +589,15 @@ function App() {
           </main>
         )}
 
-        {isMobile && mobileView === 'form' && (
-          <Dialog
-            closable
-            title={t.newEntry}
-            onClose={() => setMobileView(null)}
-          >
+        {isMobile && view === 'form' && (
+          <Dialog closable title={t.newEntry} onClose={() => setView(null)}>
             {(close) => renderEntryForm(close)}
           </Dialog>
         )}
 
-        {isMobile && mobileView === 'settings' && (
+        {view === 'settings' && (
           <SettingsDialog
+            dataOnly={!isMobile}
             theme={savedTheme}
             language={language}
             canExport={people.length > 0}
@@ -623,7 +610,7 @@ function App() {
             onExportCsv={handleExportCsv}
             onImport={handleImport}
             onReset={() => setResetOpen(true)}
-            onClose={() => setMobileView(null)}
+            onClose={() => setView(null)}
           />
         )}
 
@@ -666,8 +653,8 @@ function App() {
           </Dialog>
         )}
 
-        {isMobile && mobileView === 'people' && (
-          <PeopleDialog {...peopleProps} onClose={() => setMobileView(null)} />
+        {isMobile && view === 'people' && (
+          <PeopleDialog {...peopleProps} onClose={() => setView(null)} />
         )}
 
         {entryToEdit && (
@@ -709,7 +696,7 @@ function App() {
             onExport={handleExport}
             onConfirm={() => {
               handleReset()
-              setMobileView(null)
+              setView(null)
             }}
             onClose={() => setResetOpen(false)}
           />

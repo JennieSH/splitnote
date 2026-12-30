@@ -40,6 +40,8 @@ function Segments<T extends string>({
 }
 
 type SettingsDialogProps = {
+  /** 桌面版：外觀和語言已在頁首，只顯示資料管理 */
+  dataOnly: boolean
   /** null 代表跟隨系統 */
   theme: Theme | null
   language: Language
@@ -58,8 +60,9 @@ type SettingsDialogProps = {
   onClose: () => void
 }
 
-/** 手機版：設定頁 */
+/** 手機版的設定頁，也是桌面版的資料管理視窗 */
 export function SettingsDialog({
+  dataOnly,
   theme,
   language,
   canExport,
@@ -78,28 +81,42 @@ export function SettingsDialog({
   const backupId = useId()
   const [sent, setSent] = useState(false)
   return (
-    <Dialog variant="full" title={t.settings} onClose={onClose}>
-      <Segments
-        label={t.appearance}
-        value={theme ?? 'system'}
-        options={[
-          { value: 'system', label: t.themeSystem },
-          { value: 'light', label: t.themeLight },
-          { value: 'dark', label: t.themeDark },
-        ]}
-        onChange={(value) => onThemeChange(value === 'system' ? null : value)}
-      />
-      <Segments
-        label={t.language}
-        value={language}
-        options={[
-          { value: 'zh', label: '中文', lang: 'zh-Hant' },
-          { value: 'en', label: 'English', lang: 'en' },
-        ]}
-        onChange={onLanguageChange}
-      />
-      <section className="settings-group" aria-labelledby={backupId}>
-        <h3 id={backupId}>{t.backupSection}</h3>
+    <Dialog
+      variant={dataOnly ? 'confirm' : 'full'}
+      closable
+      title={dataOnly ? t.data : t.settings}
+      onClose={onClose}
+    >
+      {!dataOnly && (
+        <>
+          <Segments
+            label={t.appearance}
+            value={theme ?? 'system'}
+            options={[
+              { value: 'system', label: t.themeSystem },
+              { value: 'light', label: t.themeLight },
+              { value: 'dark', label: t.themeDark },
+            ]}
+            onChange={(value) =>
+              onThemeChange(value === 'system' ? null : value)
+            }
+          />
+          <Segments
+            label={t.language}
+            value={language}
+            options={[
+              { value: 'zh', label: '中文', lang: 'zh-Hant' },
+              { value: 'en', label: 'English', lang: 'en' },
+            ]}
+            onChange={onLanguageChange}
+          />
+        </>
+      )}
+      <section
+        className="settings-group"
+        aria-labelledby={dataOnly ? undefined : backupId}
+      >
+        {!dataOnly && <h3 id={backupId}>{t.backupSection}</h3>}
         <p className="settings-warning">
           {t.dataWarning}
           <strong>{t.dataWarningLoss}</strong>
