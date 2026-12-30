@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react'
 import type { BackupErrorCode } from './backup'
 
+/** notSaved：檔案沒問題，但寫入裝置失敗 */
+export type ImportErrorCode = BackupErrorCode | 'unreadable' | 'notSaved'
+
 export type Language = 'zh' | 'en'
 
 const zh = {
@@ -50,7 +53,7 @@ const zh = {
   backup: '備份',
   lastBackup: (when: string) => `上次備份：${when}`,
   neverBackedUp: '從來沒有',
-  checkBackupFile: '請確認備份檔有存到。',
+  checkBackupFile: '請到「檔案」或下載資料夾，確認備份檔有存到。',
   persistence: '持久儲存',
   persistenceStatus: {
     granted: '已允許',
@@ -64,7 +67,7 @@ const zh = {
   },
   csvHint: '給 Google 試算表或 Excel 用，不能用來還原。',
   export: '匯出',
-  clearHint: '刪除所有人員和帳務，清除前會再確認。',
+  clearHint: '刪除所有人員和帳務，並重設語言和外觀。清除前會再確認。',
   exportData: '立即備份',
   backupOverdue: '超過 30 天沒備份了。帳務只存在這個裝置，建議備份一份。',
   backupMissing: '你還沒備份過。帳務只存在這個裝置，建議備份一份。',
@@ -74,12 +77,13 @@ const zh = {
   clearData: '清除所有資料',
   chooseFile: '選擇備份檔',
   importTitle: '從備份檔還原？',
-  importBody: (
-    file: string,
-    next: { people: number; entries: number },
-    current: { people: number; entries: number }
-  ) =>
-    `「${file}」包含 ${next.people} 位人員、${next.entries} 筆帳務。還原後會取代目前的 ${current.people} 位人員、${current.entries} 筆帳務，而且無法復原。`,
+  importFile: (file: string, when: string) => `「${file}」，備份時間：${when}`,
+  importCurrent: '目前',
+  importBackup: '備份檔',
+  latestEntry: '最新一筆',
+  noEntry: '沒有',
+  importReplaces: '還原後會完全取代目前的資料，而且無法復原。',
+  importSettings: '語言和外觀也會換成備份檔的設定。',
   confirmImport: '確認還原',
   imported: (people: number, entries: number) =>
     `已還原 ${people} 位人員、${entries} 筆帳務。`,
@@ -91,10 +95,11 @@ const zh = {
     unsupportedVersion: '不支援此備份檔的版本。',
     corrupted: '備份檔內容不完整或已損毀。',
     orphanedEntry: '備份檔中有帳務對應不到人員。',
-  } as Record<BackupErrorCode | 'unreadable', string>,
+    notSaved: '這個裝置存不下，可能是空間不足。原本的資料沒有變動。',
+  } as Record<ImportErrorCode, string>,
   clearTitle: '清除所有資料？',
   clearBody: (people: number, entries: number) =>
-    `會刪除 ${people} 位人員、${entries} 筆帳務，且無法復原。`,
+    `會刪除 ${people} 位人員、${entries} 筆帳務，語言和外觀也會回到預設，而且無法復原。`,
   exportFirst: '先備份',
   clear: '清除',
 
@@ -229,7 +234,8 @@ const en: Messages = {
   backup: 'Backup',
   lastBackup: (when) => `Last backup: ${when}`,
   neverBackedUp: 'never',
-  checkBackupFile: 'Check that the backup file was saved.',
+  checkBackupFile:
+    'Check that the backup file was saved, in Files or your downloads folder.',
   persistence: 'Persistent storage',
   persistenceStatus: {
     granted: 'Allowed',
@@ -244,7 +250,8 @@ const en: Messages = {
   },
   csvHint: 'For Google Sheets or Excel. Can’t be used to restore.',
   export: 'Export',
-  clearHint: 'Deletes everyone and all entries. You’ll be asked to confirm.',
+  clearHint:
+    'Deletes everyone and all entries, and resets language and appearance. You’ll be asked to confirm.',
   exportData: 'Back up now',
   backupOverdue:
     'It’s been over 30 days since your last backup. Your entries are only on this device, so it’s a good idea to back them up.',
@@ -256,8 +263,14 @@ const en: Messages = {
   clearData: 'Clear all data',
   chooseFile: 'Choose a backup file',
   importTitle: 'Restore this backup?',
-  importBody: (file, next, current) =>
-    `“${file}” contains ${countPeople(next.people)} and ${countEntries(next.entries)}. Restoring replaces your current ${countPeople(current.people)} and ${countEntries(current.entries)}, and can’t be undone.`,
+  importFile: (file, when) => `“${file}”, backed up: ${when}`,
+  importCurrent: 'Current',
+  importBackup: 'Backup',
+  latestEntry: 'Latest entry',
+  noEntry: 'None',
+  importReplaces:
+    'Restoring replaces all your current data, and can’t be undone.',
+  importSettings: 'Language and appearance change to the backup’s settings.',
   confirmImport: 'Restore',
   imported: (people, entries) =>
     `Restored ${countPeople(people)} and ${countEntries(entries)}.`,
@@ -269,10 +282,12 @@ const en: Messages = {
     unsupportedVersion: 'this backup version isn’t supported.',
     corrupted: 'the backup is incomplete or damaged.',
     orphanedEntry: 'the backup has entries for people it doesn’t include.',
+    notSaved:
+      'this device couldn’t save it, possibly because it’s out of space. Your current data hasn’t changed.',
   },
   clearTitle: 'Clear all data?',
   clearBody: (people, entries) =>
-    `This deletes ${countPeople(people)} and ${countEntries(entries)}, and can’t be undone.`,
+    `This deletes ${countPeople(people)} and ${countEntries(entries)}, resets language and appearance, and can’t be undone.`,
   exportFirst: 'Back up first',
   clear: 'Clear',
 

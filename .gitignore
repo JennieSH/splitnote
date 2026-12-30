@@ -28,3 +28,6 @@ dist-ssr
 .env.*
 !.env.example
 .claude/
+
+# Backup files contain personal data
+splitnote-backup-*

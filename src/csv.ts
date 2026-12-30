@@ -36,4 +36,10 @@ export const serializeCsv = (
 }
 
 export const downloadCsv = (data: BackupData, t: Messages) =>
-  downloadFile(serializeCsv(data, t), 'text/csv;charset=utf-8', 'csv')
+  downloadFile(
+    new File(
+      [serializeCsv(data, t)],
+      `splitnote-${toDateString(new Date())}.csv`,
+      { type: 'text/csv;charset=utf-8' }
+    )
+  )

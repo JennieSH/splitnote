@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import {
   BackupError,
-  downloadBackup,
   parseBackup,
-  type BackupData,
-  type BackupErrorCode,
+  saveBackup,
+  type BackupFile,
   type Entry,
   type Person,
 } from './backup'
@@ -21,6 +20,8 @@ import { Ledger } from './components/Ledger'
 import { Logo } from './components/Logo'
 import { MobileLedger } from './components/MobileLedger'
 import { PeopleDialog, PeopleStrip, PeopleSummary } from './components/People'
+import { ResetDialog } from './components/ResetDialog'
+import { RestoreDialog } from './components/RestoreDialog'
 import { SettingsDialog } from './components/SettingsDialog'
 import {
   BalanceList,
@@ -36,19 +37,21 @@ import {
 } from './dom'
 import { splitEntry, updateEntry, type EntryChanges } from './edit'
 import { formatMoney } from './format'
-import { MESSAGES, MessagesContext } from './i18n'
+import { MESSAGES, MessagesContext, type ImportErrorCode } from './i18n'
 import { findSameName } from './people'
 import { usePersistence } from './persistence'
-import { useLanguage, useTheme } from './preferences'
+import { preferenceChanges, useLanguage, useTheme } from './preferences'
 import { calculateBalances, calculateSettlements, fromCents } from './settle'
 import { splitAmong } from './split'
+import { writeAll } from './storage'
 import { useIsMobile } from './useIsMobile'
 import './App.css'
 
 type ImportState =
-  | { status: 'confirm'; fileName: string; data: BackupData }
+  | { status: 'confirm'; fileName: string; data: BackupFile }
   | { status: 'success'; people: number; entries: number }
-  | { status: 'error'; code: BackupErrorCode | 'unreadable' }
+  | { status: 'error'; code: ImportErrorCode }
+  | { status: 'backedUp' }
 
 /** nextId：刪除時排在後面的那筆，復原時插回它前面；null 代表原本是最後一筆 */
 type RemovedEntry = { entry: Entry; nextId: string | null }
@@ -107,7 +110,8 @@ function App() {
     'form' | 'people' | 'settings' | null
   >(null)
   const isMobile = useIsMobile()
-  const { language, chooseLanguage, toggleLanguage } = useLanguage()
+  const { language, savedLanguage, chooseLanguage, toggleLanguage } =
+    useLanguage()
   const { theme, savedTheme, chooseTheme, toggleTheme } = useTheme()
   const {
     showReminder,
@@ -254,9 +258,16 @@ function App() {
     setEntries([])
     setFromIds([])
     setToId('')
+    setNameInput('')
+    setNameSubmitted(false)
+    setAmountInput('')
+    setNoteInput('')
+    setTab('settle')
     setImportState(null)
     setRemoved(null)
     resetReminder()
+    chooseLanguage(null)
+    chooseTheme(null)
   }
 
   const handleSelectFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -279,9 +290,23 @@ function App() {
     }
   }
 
-  const handleConfirmImport = (data: BackupData) => {
+  const handleConfirmImport = (data: BackupFile) => {
+    try {
+      writeAll(localStorage, [
+        [STORAGE_PEOPLE, JSON.stringify(data.people)],
+        [STORAGE_ENTRIES, JSON.stringify(data.entries)],
+        ...(data.settings ? preferenceChanges(data.settings) : []),
+      ])
+    } catch {
+      setImportState({ status: 'error', code: 'notSaved' })
+      return
+    }
     setPeople(data.people)
     setEntries(data.entries)
+    if (data.settings) {
+      chooseLanguage(data.settings.language)
+      chooseTheme(data.settings.theme)
+    }
     // 內容與備份檔相同，等於剛備份過
     markBackedUp()
     requestPersistence()
@@ -295,9 +320,20 @@ function App() {
     })
   }
 
-  const handleExport = () => {
-    downloadBackup({ people, entries })
-    markBackedUp()
+  /** 使用者取消時回傳 false，也不更新上次備份 */
+  const handleExport = async () => {
+    const saved = await saveBackup(
+      { people, entries },
+      { language: savedLanguage, theme: savedTheme }
+    )
+    if (saved) markBackedUp()
+    return saved
+  }
+  /** 從首頁或桌面版選單備份，提示顯示在主畫面上 */
+  const handleExportFromHome = async () => {
+    const saved = await handleExport()
+    if (saved) setImportState({ status: 'backedUp' })
+    return saved
   }
   const handleExportCsv = () => downloadCsv({ people, entries }, t)
   const handleImport = () => fileInputRef.current?.click()
@@ -310,10 +346,9 @@ function App() {
   const backupReminder = showReminder && (
     <BackupReminder
       hasBackup={lastBackup !== null}
-      onExport={() => {
-        handleExport()
+      onExport={async () => {
         // 提醒會消失，原本的按鈕已不存在
-        focusAfterUpdate(TRANSFERS_HEADING_ID)
+        if (await handleExportFromHome()) focusAfterUpdate(TRANSFERS_HEADING_ID)
       }}
       onDismiss={() => {
         dismissReminder()
@@ -439,7 +474,9 @@ function App() {
                 <DataMenu
                   canExport={people.length > 0}
                   canExportCsv={entries.length > 0}
-                  onExport={handleExport}
+                  lastBackup={lastBackup}
+                  persistence={persistence}
+                  onExport={handleExportFromHome}
                   onExportCsv={handleExportCsv}
                   onImport={handleImport}
                   onReset={() => setResetOpen(true)}
@@ -450,7 +487,7 @@ function App() {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json,application/json"
+            accept=".txt,.json,text/plain,application/json"
             aria-label={t.chooseFile}
             hidden
             onChange={handleSelectFile}
@@ -461,9 +498,11 @@ function App() {
           {importState && importState.status !== 'confirm' && (
             <div className={`notice ${importState.status}`}>
               <p>
-                {importState.status === 'success'
-                  ? t.imported(importState.people, importState.entries)
-                  : t.importFailed(t.importErrors[importState.code])}
+                {importState.status === 'success' &&
+                  t.imported(importState.people, importState.entries)}
+                {importState.status === 'error' &&
+                  t.importFailed(t.importErrors[importState.code])}
+                {importState.status === 'backedUp' && t.checkBackupFile}
               </p>
               <button
                 type="button"
@@ -653,79 +692,27 @@ function App() {
         )}
 
         {importState?.status === 'confirm' && (
-          <Dialog title={t.importTitle} onClose={() => setImportState(null)}>
-            {(close) => (
-              <>
-                <p>
-                  {t.importBody(
-                    importState.fileName,
-                    {
-                      people: importState.data.people.length,
-                      entries: importState.data.entries.length,
-                    },
-                    { people: people.length, entries: entries.length }
-                  )}
-                </p>
-                <div className="dialog-actions">
-                  <button
-                    type="button"
-                    className="button ghost"
-                    data-autofocus
-                    onClick={() => close()}
-                  >
-                    {t.cancel}
-                  </button>
-                  <button
-                    type="button"
-                    className="button primary"
-                    onClick={() => handleConfirmImport(importState.data)}
-                  >
-                    {t.confirmImport}
-                  </button>
-                </div>
-              </>
-            )}
-          </Dialog>
+          <RestoreDialog
+            fileName={importState.fileName}
+            backup={importState.data}
+            current={{ people, entries }}
+            onConfirm={() => handleConfirmImport(importState.data)}
+            onClose={() => setImportState(null)}
+          />
         )}
 
         {resetOpen && (
-          <Dialog title={t.clearTitle} onClose={() => setResetOpen(false)}>
-            {(close) => (
-              <>
-                <p>{t.clearBody(people.length, entries.length)}</p>
-                <div className="dialog-actions">
-                  <button
-                    type="button"
-                    className="button quiet push"
-                    disabled={people.length === 0}
-                    onClick={handleExport}
-                  >
-                    {t.exportFirst}
-                  </button>
-                  <button
-                    type="button"
-                    className="button ghost"
-                    data-autofocus
-                    onClick={() => close()}
-                  >
-                    {t.cancel}
-                  </button>
-                  <button
-                    type="button"
-                    className="button danger"
-                    onClick={() =>
-                      close(() => {
-                        handleReset()
-                        setMobileView(null)
-                      })
-                    }
-                  >
-                    {t.clear}
-                  </button>
-                </div>
-              </>
-            )}
-          </Dialog>
+          <ResetDialog
+            people={people.length}
+            entries={entries.length}
+            lastBackup={lastBackup}
+            onExport={handleExport}
+            onConfirm={() => {
+              handleReset()
+              setMobileView(null)
+            }}
+            onClose={() => setResetOpen(false)}
+          />
         )}
 
         {personToRemove && (

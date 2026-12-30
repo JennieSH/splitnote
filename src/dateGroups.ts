@@ -35,7 +35,25 @@ export const formatDay = (t: Messages, date: Date | null, now: Date) => {
     : `${date.getFullYear()}/${day}`
 }
 
+/** 最新一筆帳務的日期；沒有帳務或日期都無效時為 null。 */
+export const latestDate = (entries: Entry[]) => {
+  const times = entries
+    .map((entry) => Date.parse(entry.createdAt))
+    .filter((time) => !Number.isNaN(time))
+  return times.length > 0
+    ? new Date(times.reduce((a, b) => Math.max(a, b)))
+    : null
+}
+
 export const formatDateTime = (t: Messages, date: Date, now: Date) => {
   const minutes = String(date.getMinutes()).padStart(2, '0')
   return `${formatDay(t, date, now)} ${date.getHours()}:${minutes}`
 }
+
+/** lastBackup 為毫秒；null 代表沒有備份過 */
+export const describeLastBackup = (t: Messages, lastBackup: number | null) =>
+  t.lastBackup(
+    lastBackup === null
+      ? t.neverBackedUp
+      : formatDateTime(t, new Date(lastBackup), new Date())
+  )

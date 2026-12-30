@@ -37,6 +37,7 @@ The app uses React 19, TypeScript and Vite, with no other runtime dependencies.
 | `src/backup.ts`, `src/csv.ts` | Backup files (JSON) and CSV export |
 | `src/backupReminder.ts` | When to remind people to back up |
 | `src/persistence.ts` | Asking the browser not to clear saved data |
+| `src/storage.ts` | Writing several `localStorage` keys, or none if one fails |
 | `src/i18n.ts` | All interface text, in English and Traditional Chinese |
 | `src/preferences.ts` | Language and theme |
 | `src/sw.js` | Offline support |
@@ -57,7 +58,7 @@ Installing the app and using it offline both need HTTPS, except on `localhost`.
 
 ## Tests
 
-`npm test` covers splitting, settlement, editing, duplicate names, date grouping, backup, backup reminders and CSV logic. There are no automated tests for the interface.
+`npm test` covers splitting, settlement, editing, duplicate names, date grouping, backup, safe restore, backup reminders and CSV logic. There are no automated tests for the interface.
 
 Not yet tested by hand:
 

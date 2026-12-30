@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { formatDateTime } from '../dateGroups'
+import { describeLastBackup } from '../dateGroups'
 import { useMessages, type Language } from '../i18n'
 import type { PersistenceStatus } from '../persistence'
 import type { Theme } from '../preferences'
@@ -50,7 +50,8 @@ type SettingsDialogProps = {
   persistence: PersistenceStatus
   onThemeChange: (theme: Theme | null) => void
   onLanguageChange: (language: Language) => void
-  onExport: () => void
+  /** 使用者取消時回傳 false */
+  onExport: () => Promise<boolean>
   onExportCsv: () => void
   onImport: () => void
   onReset: () => void
@@ -106,21 +107,14 @@ export function SettingsDialog({
         <div className="card settings-card">
           <div className="settings-item">
             <h4>{t.backup}</h4>
-            <p className="hint">
-              {t.lastBackup(
-                lastBackup === null
-                  ? t.neverBackedUp
-                  : formatDateTime(t, new Date(lastBackup), new Date())
-              )}
-            </p>
+            <p className="hint">{describeLastBackup(t, lastBackup)}</p>
             <div className="settings-actions">
               <button
                 type="button"
                 className="button primary"
                 disabled={!canExport}
-                onClick={() => {
-                  onExport()
-                  setSent(true)
+                onClick={async () => {
+                  if (await onExport()) setSent(true)
                 }}
               >
                 {t.exportData}

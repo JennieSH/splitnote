@@ -233,7 +233,7 @@ input::placeholder {
   z-index: 10;
   top: calc(100% + 0.4rem);
   right: 0;
-  width: 12rem;
+  width: 19rem;
   padding: 0.4rem;
   border: 1px solid var(--surface-border);
   border-radius: 14px;
@@ -268,7 +268,36 @@ input::placeholder {
   border-top: 1px solid var(--surface-border);
 }
 
-/* 匯入結果 */
+.menu-info {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+  padding: 0.5rem 0.8rem 0.8rem;
+  border-bottom: 1px solid var(--surface-border);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.menu-info strong {
+  color: var(--text);
+}
+
+.menu-info .status {
+  margin-left: 0.6rem;
+  font-size: inherit;
+}
+
+.menu-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.menu-list button:disabled .menu-hint {
+  color: inherit;
+}
+
+/* 備份與還原結果 */
 .notice {
   display: flex;
   justify-content: space-between;
@@ -647,6 +676,40 @@ input::placeholder {
   justify-content: flex-end;
   gap: 0.6rem;
   margin-top: 1.5rem;
+}
+
+/* 還原前比對目前與備份檔 */
+.compare {
+  width: 100%;
+  margin: 0.9rem 0;
+  border-collapse: collapse;
+}
+
+.compare th,
+.compare td {
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--surface-border);
+  text-align: right;
+}
+
+.compare th {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.compare th:first-child,
+.compare td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.compare td {
+  font-variant-numeric: tabular-nums;
+}
+
+.compare td:last-child {
+  font-weight: 600;
 }
 
 .entry-form .dialog-actions {

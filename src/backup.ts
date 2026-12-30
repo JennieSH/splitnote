@@ -1,4 +1,5 @@
-import { downloadFile } from './download'
+import { backupFileName, saveFile } from './download'
+import type { Preferences } from './preferences'
 
 export type Person = {
   id: string
@@ -19,6 +20,13 @@ export type Entry = {
 export type BackupData = {
   people: Person[]
   entries: Entry[]
+}
+
+export type BackupFile = BackupData & {
+  /** 舊備份檔沒有設定，為 null */
+  settings: Preferences | null
+  /** 日期無效時為 null */
+  exportedAt: Date | null
 }
 
 const APP_ID = 'splitnote'
@@ -64,15 +72,26 @@ const isEntry = (value: unknown): value is Entry =>
   typeof value.createdAt === 'string' &&
   (value.kind === undefined || value.kind === 'payment')
 
+const isPreferences = (value: unknown): value is Preferences =>
+  isRecord(value) &&
+  (value.language === null ||
+    value.language === 'zh' ||
+    value.language === 'en') &&
+  (value.theme === null || value.theme === 'light' || value.theme === 'dark')
+
 const hasUniqueIds = (items: { id: string }[]) =>
   new Set(items.map((item) => item.id)).size === items.length
 
-export const serializeBackup = ({ people, entries }: BackupData) =>
+export const serializeBackup = (
+  { people, entries }: BackupData,
+  { language, theme }: Preferences
+) =>
   JSON.stringify(
     {
       app: APP_ID,
       version: VERSION,
       exportedAt: new Date().toISOString(),
+      settings: { language, theme },
       people,
       entries,
     },
@@ -81,7 +100,7 @@ export const serializeBackup = ({ people, entries }: BackupData) =>
   )
 
 /** 解析備份檔；內容不合法時丟出 BackupError，由畫面依語言顯示訊息。 */
-export const parseBackup = (raw: string): BackupData => {
+export const parseBackup = (raw: string): BackupFile => {
   let data: unknown
   try {
     data = JSON.parse(raw)
@@ -96,12 +115,13 @@ export const parseBackup = (raw: string): BackupData => {
     throw new BackupError('unsupportedVersion')
   }
 
-  const { people, entries } = data
+  const { people, entries, settings } = data
   if (
     !Array.isArray(people) ||
     !Array.isArray(entries) ||
     !people.every(isPerson) ||
     !entries.every(isEntry) ||
+    (settings !== undefined && !isPreferences(settings)) ||
     !hasUniqueIds(people) ||
     !hasUniqueIds(entries)
   ) {
@@ -117,8 +137,19 @@ export const parseBackup = (raw: string): BackupData => {
     throw new BackupError('orphanedEntry')
   }
 
-  return { people, entries }
+  const exportedAt = new Date(String(data.exportedAt))
+  return {
+    people,
+    entries,
+    settings: settings ?? null,
+    exportedAt: Number.isNaN(exportedAt.getTime()) ? null : exportedAt,
+  }
 }
 
-export const downloadBackup = (data: BackupData) =>
-  downloadFile(serializeBackup(data), 'application/json', 'json')
+/** 使用者取消分享時回傳 false */
+export const saveBackup = (data: BackupData, settings: Preferences) =>
+  saveFile(
+    new File([serializeBackup(data, settings)], backupFileName(new Date()), {
+      type: 'text/plain',
+    })
+  )

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Entry } from './backup'
-import { formatDateTime, formatDay, groupByDate } from './dateGroups'
+import {
+  formatDateTime,
+  formatDay,
+  groupByDate,
+  latestDate,
+} from './dateGroups'
 import { MESSAGES } from './i18n'
 
 const entry = (id: string, createdAt: string): Entry => ({
@@ -40,6 +45,21 @@ describe('groupByDate', () => {
   it('keeps entries with an invalid date', () => {
     expect(ids([entry('1', 'nope'), entry('2', '')])).toEqual([['1', '2']])
     expect(ids([])).toEqual([])
+  })
+})
+
+describe('latestDate', () => {
+  it('finds the latest valid date in any order', () => {
+    const latest = at(2026, 0, 3, 0, 0)
+    expect(
+      latestDate([
+        entry('1', at(2026, 0, 2, 0, 0)),
+        entry('2', latest),
+        entry('3', 'invalid'),
+      ])
+    ).toEqual(new Date(latest))
+    expect(latestDate([])).toBe(null)
+    expect(latestDate([entry('1', 'invalid')])).toBe(null)
   })
 })
 
